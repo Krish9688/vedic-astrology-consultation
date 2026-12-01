@@ -7,7 +7,8 @@ usage: python3 tools/privacy_check.py [--archive] [PATH ...]   (default: every f
 Checks, generic (safe to keep in a public repo):
   - book files and binaries that must stay local: .pdf .epub .djvu .sqlite .db .tgz .zip .skill, anything > 5 MB
   - folders that hold personal or derived-from-books data: private/, backups/, text/, index/, graphify-out/,
-    sourcemaps/<book parts>, knowledge/extraction.json, knowledge/chapters/, benchmark answers
+    sourcemaps/<book parts> (not the validation/sourcemaps/ reports, O16), knowledge/extraction.json, knowledge/chapters/,
+    benchmark answers
   - absolute home paths (/Users/<name>/, /home/<name>/, C:\\Users\\<name>\\), e-mail addresses, .env files
   - images and office documents outside an assets/ folder (a chart screenshot or a report scan cannot be read here)
   - birth-data records found by their structure ("Date of birth: …", "born on … at …", "birth <date>",
@@ -33,7 +34,10 @@ import zipfile
 BLOCK_EXT = {".pdf", ".epub", ".djvu", ".sqlite", ".db", ".tgz", ".zip", ".skill", ".jsonl", ".env", ".tar", ".7z", ".rar",
              ".xz", ".bz2", ".pkl", ".pickle"}   # archives cannot be checked member by member here
 BLOCK_DIRS = re.compile(r"(^|/)(private|backups|text|index|graphify-out|read|vendor|\.venv[^/]*)/")
-BLOCK_FILES = re.compile(r"(^|/)(knowledge/extraction\.json|knowledge/chapters/|sourcemaps/(?!BRIEF|STATUS|README)[^/]+\.md$|"
+# O16 (owner 2026-11-22): validation/sourcemaps/<book part>.md are validation reports (counts and spot-check lines). They are
+# kept in the private archive only; the plain check exempts them, and the public export's KEEP-OUT gate (any sourcemaps/
+# folder) keeps them out of the public repository.
+BLOCK_FILES = re.compile(r"(^|/)(knowledge/extraction\.json|knowledge/chapters/|(?<!/validation/)(?<!^validation/)sourcemaps/(?!BRIEF|STATUS|README)[^/]+\.md$|"
                          r"sourcemaps/(staging|logs)/|tests/results/)")
 # F-01(d): Windows profile paths (C:\Users\<name>\, also JSON-escaped C:\\Users\\ and C:/Users/) count as home paths too
 # RP-07: the Users/home segment is matched in any case (APFS and NTFS are case-insensitive: /USERS/x/ is a home path),
@@ -166,6 +170,20 @@ def terms():
     return [t.strip().lower() for t in open(p, encoding="utf-8") if t.strip() and not t.startswith("#")]
 
 
+LONG_LINE = 4000                       # longer lines are cut at JSON string edges (O15)
+_EDGES = ('\\n', '", "', '","', '": "', '":"', '"]', '"}', '["', '{"')
+
+
+def _string_edges(text, start, end, a, b):
+    """Start and end of the JSON string around text[start:end] (escaped newlines and quotes are the edges), within
+    the line a..b and at most LONG_LINE characters each side, so one-line files still get one fingerprint per record."""
+    lo = max([text.rfind(e, max(a, start - LONG_LINE), start) + len(e) for e in _EDGES if text.rfind(e, max(a, start - LONG_LINE), start) >= 0]
+             or [max(a, start - LONG_LINE)])
+    his = [text.find(e, end, min(b, end + LONG_LINE)) for e in _EDGES]
+    hi = min([h for h in his if h >= 0] or [min(b, end + LONG_LINE)])
+    return lo, hi
+
+
 def records(text):
     """(fingerprint, record) for each structural birth-data record; the fingerprint is of the record alone, so edits
     around a reviewed record need no new review. Fingerprints are listed only for synthetic or published records."""
@@ -173,7 +191,10 @@ def records(text):
     for rx in RECORD:
         for m in rx.finditer(text):   # the whole line(s) the record sits on: a reviewed head cannot cover a new tail
             a, b = text.rfind("\n", 0, m.start()) + 1, text.find("\n", m.end())
-            snip = " ".join(text[a:b if b >= 0 else len(text)].lower().split())
+            b = b if b >= 0 else len(text)
+            if b - a > LONG_LINE:     # O15: a one-line JSON file: the record is the JSON string it sits in
+                a, b = _string_edges(text, m.start(), m.end(), a, b)
+            snip = " ".join(text[a:b].lower().split())
             out.append((hashlib.sha256(snip.encode()).hexdigest()[:16], snip))
     return out
 
@@ -266,7 +287,11 @@ def check(paths, archive=False):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--records"]:
         for f, rel in files(sys.argv[2:]):
-            text = decode(open(f, "rb").read())
+            if f.endswith(".gz") and not f.endswith(".tar.gz"):     # O15: the gzipped extraction file
+                with gzip.open(f, "rt", encoding="utf-8") as g:
+                    text = g.read()
+            else:
+                text = decode(open(f, "rb").read())
             if text is not None:
                 for h, snip in records(text):
                     print(h, "REVIEWED" if h in REVIEWED else "new", rel, "|", snip)

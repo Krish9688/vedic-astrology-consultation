@@ -95,6 +95,11 @@ technical appendix.
    not support, and they need the birth input for that (the same date, time, lat, lon, tz as the chart tools; it is
    recomputed server-side and not printed). A model with a timeline or summary windows and no birth input is refused.
    Facts are never taken from the client. The script path takes `--facts calc.json` for the same check.
+   Meaning check: the MCP `create_report` writes nothing on its first call when the checks pass. It returns an
+   `instruction`, numbered `sentences` (no birth details, no name) and a `review_token`. Run the instruction on the
+   sentences in a separate subagent with no chat history; it answers `{"flags": [...]}` as JSON. Call again with the
+   same arguments plus `review_token` and `verdict`; only an empty flag list writes the files. The script, the CLI and
+   REST have no reader: they render as before and say the meaning check did not run.
 4. Read the rendered result before delivering it; fix the model, not the HTML.
 5. Save reports where the person asks. Personal reports never go into the skill package or the repository.
 

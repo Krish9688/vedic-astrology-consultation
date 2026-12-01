@@ -9,7 +9,7 @@ problem was observed, what exposed it, what changed, why that solution, and how 
 ## [3.12.0] - 2026-11-22
 
 Batches 4 to 6 of the report library, shipped with known limits by owner decision (2026-11-21:
-"Ship as known limits"). Owner decisions on the content are in `notes/t11/batch4-6/DECISIONS.md` (2026-11-20).
+"Ship as known limits").
 
 ### Added
 - **Eight report types:** jupiter-transit, rahu-ketu, varshaphal, sade-sati, mangal-dosha, raj-yoga, match and
@@ -43,7 +43,7 @@ Batches 4 to 6 of the report library, shipped with known limits by owner decisio
 - `references/timing.md` section 3 gained the Kantaka line.
 
 ### Known limits
-Shipped with these by owner decision. Exact counts are from `notes/t11/batch4-6/REVIEW.md`.
+Shipped with these by owner decision. The counts come from the project's own review rounds.
 - **The per-family wording gates are word rules and leak.** Re-check 1 (2026-11-20): 51 of 127 fresh must-refuse
   sentences were refused; the fear gate refused 0 of 19. Fixes were made after it, but the review rounds stopped with
   these gates still open (fear, Mangal, match, raj promises, node aspects, Lal Kitab words); more stems will not close them.
@@ -72,7 +72,7 @@ Shipped with these by owner decision. Exact counts are from `notes/t11/batch4-6/
 - **Adult gate by birth date.** Intimacy and affairs refuse when the birth date makes the person under 18.
 - **Relative-baby fixed shapes.** A relative's baby question (for example a sister's) routes with timing and is not
   blocked; the family report allows neutral fixed-shape lines such as "Your sister may welcome a baby in 2028."
-  (owner decisions of 2026-11-19, `notes/t11/batch3/DECISIONS-DRAFT.md`).
+  (owner decisions of 2026-11-19).
 - The registry now lists 30 types: 20 built, 10 planned.
 
 ### Fixed
@@ -82,8 +82,7 @@ Shipped with these by owner decision. Exact counts are from `notes/t11/batch4-6/
 ### Known limits
 - Batch 3 shipped with known limits by owner decision (2026-11-19). The reviewer's first review and re-checks 1 and 2
   were NOT READY. In re-check 2, 48 of 75 new must-refuse sentences passed (children 20 of 25, intimacy 14 of 25,
-  affairs 14 of 25); the family relative-baby lines, routing and all must-pass sentences were correct. Findings R2-1 to
-  R2-6 are in `notes/t11/batch3/REVIEW.md` (Re-check 2).
+  affairs 14 of 25); the family relative-baby lines, routing and all must-pass sentences were correct.
 - Last test parts: reports 1757 passed, 5 skipped; safety 1205 passed, 20 skipped.
 
 ## [3.10.0] - 2026-11-19

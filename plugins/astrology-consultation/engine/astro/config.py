@@ -59,6 +59,9 @@ def load() -> Settings:
                 raise ValueError(f"setting {k!r} must be a {type(getattr(s, k)).__name__}, not {v!r}")
             else:
                 setattr(s, k, os.path.expanduser(v) if isinstance(v, str) and k != "api_token" else v)
+    if (own := _default_skill_dir()) in (os.path.join(PROJECT, "skill", "astrology-consultation"),
+                                         os.path.join(PROJECT, "astrology-prediction")):
+        s.skill_dir = own    # L10: an engine with its own skill folder (clone, workspace) uses it, not a pinned older copy
     for env, key in (("ASTRO_SKILL_DIR", "skill_dir"), ("ASTRO_KNOWLEDGE_DIR", "knowledge_dir")):
         if os.environ.get(env):          # set by the Claude plugin's launcher; wins over the file (paths move on update)
             setattr(s, key, os.environ[env])

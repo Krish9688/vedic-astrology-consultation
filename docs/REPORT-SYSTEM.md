@@ -62,7 +62,7 @@ jupiter-transit, rahu-ketu, varshaphal, sade-sati, mangal-dosha, raj-yoga, match
   when the annual table is absent, so the public edition has three sections.
 - **Kantaka and Ashtama Shani** appear in the sade-sati report as a fixed sentence (`KANTAKA_NOTE`), always graded Weak.
 - **Wording gates** are word and clause rules in `render_report.py` and `medical_words.py`. They are a backstop with
-  known leaks and over-blocks (CHANGELOG 3.12.0, PENDING L15).
+  known leaks and over-blocks (CHANGELOG 3.12.0, "Known limits").
 
 ## 3. Visual design
 
@@ -94,10 +94,6 @@ Unknown birth time: `create_report` refuses house, lagna, varga and dasha claims
 (`render_report.unknown_time_errors`). That guard is a backstop, not proof; the skill's rules and an independent
 checker are the main safety.
 
-## 4a. Review pages
-
-Owner review pages for each batch are in `notes/t11/batch*/` (synthetic charts built from invented births; each page
-describes the birth it prints, and `tests/test_report_specs.py` has an engine-truth test for the facts it can compare).
 
 ## 5. Tests
 

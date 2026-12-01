@@ -210,6 +210,7 @@ def main(argv=None):
     p.add_argument("model")
     p.add_argument("--name", default="report")
     p.add_argument("--input", help="birth JSON (as for the other commands): the report's dates are checked against it")
+    p.add_argument("--out", help="output folder (default: the reports folder from astro setup)")
     p.add_argument("--on", type=dt.date.fromisoformat)
     p.add_argument("--months", type=int, default=24)
     p = sub.add_parser("consultation-report", help="full consultation report: intake -> brief, or intake + model -> "
@@ -296,7 +297,8 @@ def main(argv=None):
         return _print(S.consultation_context(a.question, _birth(a.input), S.Options(on=a.on)))
     if a.cmd == "report":
         with open(a.model) as f:
-            return _print(S.create_report(json.load(f), a.name, _birth(a.input) if a.input else None, _opts(a)))
+            return _print(S.create_report(json.load(f), a.name, _birth(a.input) if a.input else None, _opts(a),
+                                           out_dir=a.out))
     if a.cmd == "consultation-report":
         with open(a.intake) as f:
             intake = json.load(f)

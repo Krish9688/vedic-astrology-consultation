@@ -2,7 +2,7 @@
 description: Create a personal astrology report (HTML + PDF) from a birth chart, calculated on this computer. Asks who the chart is for, checks the birth details, then writes the report you choose.
 argument-hint: "[report-type]"
 disable-model-invocation: true
-allowed-tools: AskUserQuestion mcp__plugin_astrology-consultation_astrology__get_engine_info mcp__plugin_astrology-consultation_astrology__find_place mcp__plugin_astrology-consultation_astrology__get_planet_positions mcp__plugin_astrology-consultation_astrology__calculate_birth_chart mcp__plugin_astrology-consultation_astrology__get_birth_time_sensitivity mcp__plugin_astrology-consultation_astrology__get_dasha mcp__plugin_astrology-consultation_astrology__get_transits mcp__plugin_astrology-consultation_astrology__get_outlook mcp__plugin_astrology-consultation_astrology__get_gochara mcp__plugin_astrology-consultation_astrology__get_jaimini_factors mcp__plugin_astrology-consultation_astrology__get_tajika mcp__plugin_astrology-consultation_astrology__prepare_consultation mcp__plugin_astrology-consultation_astrology__create_report mcp__plugin_astrology-consultation_astrology__get_activation mcp__plugin_astrology-consultation_astrology__get_ashtakavarga mcp__plugin_astrology-consultation_astrology__get_divisional_chart mcp__plugin_astrology-consultation_astrology__get_shadbala mcp__plugin_astrology-consultation_astrology__get_topic_network mcp__plugin_astrology-consultation_astrology__get_yogini_dasha mcp__plugin_astrology-consultation_astrology__get_compatibility
+allowed-tools: AskUserQuestion Agent mcp__plugin_astrology-consultation_astrology__get_engine_info mcp__plugin_astrology-consultation_astrology__find_place mcp__plugin_astrology-consultation_astrology__get_planet_positions mcp__plugin_astrology-consultation_astrology__calculate_birth_chart mcp__plugin_astrology-consultation_astrology__get_birth_time_sensitivity mcp__plugin_astrology-consultation_astrology__get_dasha mcp__plugin_astrology-consultation_astrology__get_transits mcp__plugin_astrology-consultation_astrology__get_outlook mcp__plugin_astrology-consultation_astrology__get_gochara mcp__plugin_astrology-consultation_astrology__get_jaimini_factors mcp__plugin_astrology-consultation_astrology__get_tajika mcp__plugin_astrology-consultation_astrology__prepare_consultation mcp__plugin_astrology-consultation_astrology__create_report mcp__plugin_astrology-consultation_astrology__get_activation mcp__plugin_astrology-consultation_astrology__get_ashtakavarga mcp__plugin_astrology-consultation_astrology__get_divisional_chart mcp__plugin_astrology-consultation_astrology__get_shadbala mcp__plugin_astrology-consultation_astrology__get_topic_network mcp__plugin_astrology-consultation_astrology__get_yogini_dasha mcp__plugin_astrology-consultation_astrology__get_compatibility
 ---
 # /astro-report
 
@@ -35,7 +35,7 @@ outlook" = `outlook`, "Twelve-month forecast" = `12-month`, "Relocation and fore
 covers the intake, methodology, kundli, Lal Kitab, eight life areas, answers to every question, the timeline, remedies
 and the appendix, and it runs only on Lahiri. Follow `skill://references/consultation-report.md`:
 `prepare_consultation_report(intake)` gives the writer's brief, and `create_consultation_report(intake, model)` writes
-the HTML, PDF and DOCX files. The engine fills in every table and chart; the model holds only interpretation, with
+the HTML, PDF and DOCX files, after the meaning check below. The engine fills in every table and chart; the model holds only interpretation, with
 fact and event ids.
 
 ## Messages
@@ -312,6 +312,8 @@ On `ok: false` (V-RENDER): read the errors, fix the model (never the HTML), and 
 are real blocks: remove or reframe the claim, do not rephrase it only to pass the check. After the second retry fail
 honestly: say what blocks it, offer the content as a consultation, and never claim a file that was not written. Summarise
 `warnings` in one line.
+
+**Meaning check (two calls).** When the checks pass, the first `create_report` (or `create_consultation_report`) call writes nothing: it returns `review_required: true`, an `instruction`, the numbered `sentences` and a `review_token`. Start a separate subagent (the Agent tool) and give it only the instruction and the sentences: no chat history, no chart, no birth details. It answers with JSON only: `{"flags": [{"n": 1, "rule": "R1", "reason": "..."}]}`. Call the same tool again with the same arguments plus `review_token` and `verdict` (that JSON). Only an empty flag list writes the files; a flag, a changed model, or a missing or malformed verdict is a block like any V-RENDER error: fix the model and start again without `review_token`. Never write the verdict yourself.
 
 ## Delivery
 

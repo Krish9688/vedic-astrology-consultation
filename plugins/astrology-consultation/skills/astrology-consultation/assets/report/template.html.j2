@@ -84,7 +84,7 @@
 <div class="timeline">
   <div class="tl-row tl-scale"><div class="tl-name"></div><div class="tl-track">{% for y in tl.years %}<span style="left: {{ y.x }}%">{{ y.label }}</span>{% endfor %}</div></div>
   {% for b in tl.bars %}
-  <div class="tl-row"><div class="tl-name">{{ b.label }}</div><div class="tl-track"><div class="tl-bar {{ b.kind }} {{ b.cut }}{% if b.sens %} sens-{{ b.sens }}{% endif %}" style="left: {{ b.x }}%; width: {{ b.w }}%"></div></div></div>
+  <div class="tl-row"><div class="tl-name">{{ b.label }}</div><div class="tl-track"><div class="tl-bar {{ b.kind }} {{ b.cut }}{% if b.sens %} sens-{{ b.sens }}{% endif %}" style="left: {{ b.x }}%; width: {{ b.w }}%">{% for g in b.gaps %}<span class="tl-gap" style="left: {{ g.x }}%; width: {{ g.w }}%"></span>{% endfor %}</div></div></div>
   {% endfor %}
 </div>
 <p class="tl-legend">Key:{% for k, d in [("chapter", "calculated period"), ("window", "interpretive window"), ("pressure", "pressure period"), ("watch", "something to watch")] %}{% if k in used.line %}<span class="tl-bar {{ k }} tl-key"></span>{{ d }}{% endif %}{% endfor %}{% if "may_shift" in used.sens %}<span class="tl-bar window tl-key sens-may_shift"></span>dotted ends: may shift with birth time{% endif %}{% if "depends" in used.sens %}<span class="tl-bar window tl-key sens-depends"></span>faded ends: depends on exact birth time{% endif %}. Edges are approximate; a dashed end means the period continues beyond the chart.</p>

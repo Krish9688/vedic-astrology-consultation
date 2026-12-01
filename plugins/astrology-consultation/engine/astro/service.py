@@ -14,9 +14,11 @@ import importlib.util
 import json
 import os
 import re
+import secrets
 import subprocess
 import zoneinfo
 import sys
+import time
 from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -962,14 +964,19 @@ def match_input_problems(model: dict, single: Optional[BirthInput], persons: Opt
 
 @_calc   # audit F-04: the grounding recompute runs under the requested ayanamsa and the process lock
 def create_report(model: dict, name: str = "report", b: Optional[BirthInput] = None, o: Options = DEFAULTS,
-                  persons: Optional[list] = None, consent: bool = False) -> dict:
+                  persons: Optional[list] = None, consent: bool = False, out_dir: Optional[str] = None,
+                  review: Optional[dict] = None) -> dict:
     """Validate and render a Structured Report Model (assets/report/report.schema.json) to HTML (+PDF). Dates are checked
     against facts recomputed here from the birth input `b` (never client-supplied, never printed); a dated model needs it.
-    A match report takes `persons` (exactly two BirthInput, Person A then Person B) and `consent=True` instead of `b`."""
+    A match report takes `persons` (exactly two BirthInput, Person A then Person B) and `consent=True` instead of `b`.
+    `review` (O23 meaning check): None on paths with no reader (CLI, REST, Python): rendered with a warning that the check
+    did not run. The MCP tool passes a dict: {} returns the review instead of a file; {review_token, verdict} renders only
+    on a matching token and an empty flag list."""
     s = config.load()
     if not SAFE_NAME.match(name):
         raise ValueError("report name: letters, digits, dot, dash, underscore; ≤ 64 characters")
-    if refusal := config.folder_refusal(s.reports_dir, s.skill_dir):
+    out_dir = os.path.expanduser(out_dir) if out_dir else s.reports_dir      # out_dir: CLI and Python only, never MCP
+    if refusal := config.folder_refusal(out_dir, s.skill_dir):
         return {"ok": False, "errors": [refusal]}        # V-FOLDER: nothing is written, not even the folder
     spec = importlib.util.spec_from_file_location("render_report", os.path.join(s.skill_dir, "scripts", "render_report.py"))
     rr = importlib.util.module_from_spec(spec)
@@ -1012,15 +1019,51 @@ def create_report(model: dict, name: str = "report", b: Optional[BirthInput] = N
         errs, warns = rr.report_checks(model, schema, c, ids if isinstance(ids, dict) else None)
     if errs:
         return {"ok": False, "errors": errs}
-    os.makedirs(s.reports_dir, mode=0o700, exist_ok=True)      # reports hold birth details: owner-only when created
+    births = [x for x in [b] + list(persons or []) if x]           # masked inside the review sentences
+    known = {"dates": [x.date for x in births], "times": [x.time for x in births],
+             "names": [x.label for x in births if x.label and not rr._GENERIC_LABEL.fullmatch(x.label.strip())]}   # a label is often a name
+    if (stop := _meaning_gate(rr, review, name, known)(model)) is not None:
+        return stop
+    if review is None:
+        warns.append(rr.MEANING_NOT_RUN)
+    os.makedirs(out_dir, mode=0o700, exist_ok=True)      # reports hold birth details: owner-only when created
     try:
-        html, pdf = rr.render(model, s.reports_dir, name)
+        html, pdf = rr.render(model, out_dir, name)
     except Exception as e:   # e.g. jinja2 or the PDF libraries missing: tell the client why (not a generic tool error)
         return {"ok": False, "errors": [f"report could not be rendered: {type(e).__name__}: {e}"]}
     for f in (html, pdf):
         if f:
             os.chmod(f, 0o600)      # the files hold birth details too, not only the folder (council R4)
     return {"ok": True, "warnings": warns, "html": html, "pdf": pdf}
+
+
+MEANING_TTL, MEANING_CAP = 1800, 64             # O23 review tokens: seconds a token lives (30 minutes); tokens kept at most
+_MEANING_TOKENS: dict = {}                       # nonce -> (sentence hash, report name, issue time); in memory only
+_now = time.monotonic
+
+
+def _meaning_gate(rr, review, name, known=None):
+    """O23: a function of the report model; None lets it render, a dict is returned unwritten (deny by default).
+    The first call issues a random one-time token kept here, bound to the sentence hash and the report name; the second
+    call must bring it back unused, within MEANING_TTL. A hash the client computes itself never passes."""
+    def gate(r):
+        if review is None:
+            return None                     # no reader on this path: the caller adds the 'did not run' warning
+        if review.get("review_token") is None and review.get("verdict") is None:
+            out = rr.meaning_review(r, known)
+            nonce = secrets.token_urlsafe(32)
+            while len(_MEANING_TOKENS) >= MEANING_CAP:
+                _MEANING_TOKENS.pop(next(iter(_MEANING_TOKENS)))          # the oldest goes first (dicts keep order)
+            _MEANING_TOKENS[nonce] = (out["review_token"], name, _now())
+            return dict(out, review_token=nonce)
+        tok = review.get("review_token")
+        held = _MEANING_TOKENS.pop(tok, None) if isinstance(tok, str) else None      # one use, pass or fail
+        if held is None or held[1] != name or _now() - held[2] > MEANING_TTL:
+            return {"ok": False, "errors": ["meaning check: the review token is unknown, used, expired or for another "
+                                            "report; call again without review_token for a new review"]}
+        errs = rr.meaning_errors(r, held[0], review.get("verdict"), known)
+        return {"ok": False, "errors": errs} if errs else None
+    return gate
 
 
 def _inside(path, root):
@@ -1114,9 +1157,10 @@ def consultation_pack(intake: dict, o: Options = DEFAULTS, verification: Optiona
 @_calc
 def create_consultation_report(intake: dict, model: dict, name: Optional[str] = None, o: Options = DEFAULTS,
                                verification: Optional[dict] = None, formats=("html", "pdf", "docx"),
-                               out_dir: Optional[str] = None) -> dict:
+                               out_dir: Optional[str] = None, review: Optional[dict] = None) -> dict:
     """Check the interpretation model against the pack recomputed from the intake, then write HTML, PDF and DOCX to the
-    reports folder (owner-only files). Refused with field-named errors when anything is missing or unsupported."""
+    reports folder (owner-only files). Refused with field-named errors when anything is missing or unsupported.
+    `review`: the O23 meaning check, as in create_report."""
     s = config.load()
     out_dir = os.path.expanduser(out_dir) if out_dir else s.reports_dir      # out_dir: CLI and Python only, never MCP
     if refusal := config.folder_refusal(out_dir, s.skill_dir):
@@ -1132,9 +1176,13 @@ def create_consultation_report(intake: dict, model: dict, name: Optional[str] = 
         raise ValueError("report name: letters, digits, dot, dash, underscore; ≤ 64 characters")
     schema = json.load(open(os.path.join(s.skill_dir, "assets", "report", "report.schema.json")))
     try:
-        out = cm.report(r["pack"], model, out_dir, name, rr, schema, formats)
+        out = cm.report(r["pack"], model, out_dir, name, rr, schema, formats, gate=_meaning_gate(rr, review, name, {
+            "dates": [intake["birth"]["date"]], "times": [intake["birth"].get("time")],
+            "places": [intake["birth"].get("place")], "names": [intake["client"].get("full_name")]}))
     except Exception as e:      # rendering libraries missing or broken: say why, never a traceback
         return {"ok": False, "errors": [f"report could not be rendered: {type(e).__name__}: {e}"]}
+    if review is None and out.get("html"):
+        out.setdefault("warnings", []).append(rr.MEANING_NOT_RUN)
     return out
 
 
