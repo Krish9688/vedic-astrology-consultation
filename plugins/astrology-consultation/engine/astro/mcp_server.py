@@ -293,15 +293,21 @@ def prepare_consultation(question: str, date: dt.date, time: str, lat: float, lo
                       "to HTML and, when WeasyPrint is installed, PDF in the reports folder. Dates are checked against "
                       "the chart recomputed from the birth input (not printed); a model with dates needs it. A match "
                       "report takes `persons` (exactly two births, Person A then Person B, each {date, time, lat, lon, tz "
-                      "or zone}) and consent=true (both people agreed) instead of the single birth.")
+                      "or zone}) and consent=true (both people agreed) instead of the single birth. Meaning check "
+                      "(two calls): when the checks pass, the first call writes nothing and returns an instruction, "
+                      "numbered sentences and a review_token. Run the instruction on the sentences in a separate "
+                      "subagent with no chat history, then call again with the same arguments plus review_token and "
+                      "verdict (its JSON {\"flags\": [...]}); only an empty flag list writes the report.")
 def create_report(model: dict, name: str = "report", date: Optional[dt.date] = None, time: Optional[str] = None,
                   lat: Optional[float] = None, lon: Optional[float] = None, tz: Union[float, str, None] = None,
                   on: Optional[dt.date] = None, months: int = 24, zone: Optional[str] = None, fold: Optional[int] = None,
                   ayanamsa: str = "lahiri", calendar: str = "gregorian",
-        time_source: Optional[str] = None, persons: Optional[list[dict]] = None, consent: bool = False) -> dict:
+        time_source: Optional[str] = None, persons: Optional[list[dict]] = None, consent: bool = False,
+        review_token: Optional[str] = None, verdict: Union[str, dict, None] = None) -> dict:
     b = None if date is None or time is None or lat is None or lon is None else _b(date, time, tz, lat, lon, zone, fold, calendar, time_source)
     ps = None if persons is None else [S.BirthInput(**p) for p in persons]
-    return S.create_report(model, name, b, _o(on, months, ayanamsa=ayanamsa), persons=ps, consent=consent)
+    return S.create_report(model, name, b, _o(on, months, ayanamsa=ayanamsa), persons=ps, consent=consent,
+                           review={"review_token": review_token, "verdict": verdict})
 
 
 @tool("Writer's brief for a full consultation report (Lahiri, civil time, never LMT): validates the intake (client, "
@@ -313,9 +319,12 @@ def prepare_consultation_report(intake: dict) -> dict:
 
 @tool("Check an interpretation model (skill://assets/report/consultation-model.schema.json) against the chart "
       "recomputed from the intake and write the consultation report as HTML, PDF and DOCX in the reports folder. Every "
-      "statement must cite fact ids or engine events; every intake question must be answered.")
-def create_consultation_report(intake: dict, model: dict, name: Optional[str] = None) -> dict:
-    return S.create_consultation_report(intake, model, name)
+      "statement must cite fact ids or engine events; every intake question must be answered. Meaning check (two "
+      "calls), as in create_report: the first call returns an instruction, numbered sentences and a review_token; run "
+      "it in a separate subagent with no chat history, then call again with review_token and verdict.")
+def create_consultation_report(intake: dict, model: dict, name: Optional[str] = None,
+                               review_token: Optional[str] = None, verdict: Union[str, dict, None] = None) -> dict:
+    return S.create_consultation_report(intake, model, name, review={"review_token": review_token, "verdict": verdict})
 
 
 @mcp.resource("skill://{+path}", description="A document of the astrology-consultation skill (SKILL.md, "

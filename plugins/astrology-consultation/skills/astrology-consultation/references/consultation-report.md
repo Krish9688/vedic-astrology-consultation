@@ -41,6 +41,9 @@ to their own questions. The other report types (`/astro-report`, reports.md) rem
    - The timeline: `months_12` and `years`.
    - Remedies, only if requested.
 4. Call `create_consultation_report(intake, model)`. On errors, fix the model (at most two retries), never the output.
+5. Meaning check: the first passing call writes nothing; it returns an `instruction`, numbered `sentences` and a
+   `review_token`. Run the instruction on the sentences in a separate subagent with no chat history; call again with
+   `review_token` and its JSON `verdict`. Only `{"flags": []}` writes the files; any flag is a block: fix the model.
 
 ## Rules the engine enforces
 - **Lahiri ayanamsa only.** Lal Kitab statements use LK ids only and appear only in section 4 and the remedies; the

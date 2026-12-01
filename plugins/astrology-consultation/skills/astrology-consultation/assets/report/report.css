@@ -102,6 +102,7 @@ table.legend .chip { margin: 0; }
 .tl-bar.window { background: var(--eucalyptus); border: 1.5pt solid var(--pine); }
 .tl-bar.pressure { background: #EAD9CF; border: 1.2pt dashed var(--clay); }
 .tl-bar.watch { background: var(--ivory); border: 1pt dotted var(--pine); }
+.tl-gap { position: absolute; top: -1.5pt; bottom: -1.5pt; background: var(--ivory); }   /* a pause inside a bar */
 .tl-bar.cut-l { border-left: 2pt dashed var(--pine); }
 .tl-bar.cut-r { border-right: 2pt dashed var(--pine); }
 /* birth-time sensitivity on a bar (placed after the cut rules): dotted ends = may shift, faded ends = depends */

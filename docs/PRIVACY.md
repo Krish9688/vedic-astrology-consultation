@@ -67,6 +67,9 @@ choosing the client (local model, ChatGPT, Claude…) is a separate privacy deci
    `tools/birthdata-reviewed.txt` (synthetic test charts and published book examples, reviewed by hand; fingerprints
    only, no dates). It refuses images and office documents outside an `assets/` folder, archives it cannot open,
    unreadable or non-UTF-8 text (fail closed), and package members in blocked folders.
+   Source-map validation reports (`validation/sourcemaps/<book part>.md`: counts and spot-check lines) are kept in the
+   private archive only (owner decision 2026-11-22). The privacy check does not block them; the public export's
+   KEEP-OUT gate (any `sourcemaps/` folder) keeps them out of the public repository.
 3. **Gitleaks** — secrets in the working tree and the full git history (pre-commit and CI).
 4. **Package check** — `tools/check_package.py` refuses a skill package containing private or benchmark folders or
    failing the privacy check.

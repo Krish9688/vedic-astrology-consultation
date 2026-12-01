@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Structured Report Model (JSON) → checked HTML → PDF.
 
-usage: python3 render_report.py report.json [--out DIR] [--check-only] [--facts calc.json] [--fact-ids derived.json]
-                                [--outlook outlook.json]
+usage: python3 render_report.py report.json [--out DIR] [--check-only] [--facts calc.json [--facts transits.json ...]] [--fact-ids derived.json]
+                                [--outlook outlook.json] [--pdf]
        python3 render_report.py --outlook-draft outlook.json      (checked skeleton of a personal outlook)
        python3 render_report.py --selftest
 Validates against assets/report/report.schema.json (a stdlib subset of JSON Schema), runs consistency and
 life-first checks, renders assets/report/template.html.j2 with Jinja2, and writes a PDF with WeasyPrint when it is
-installed (otherwise the HTML prints to PDF from any browser). Needs: jinja2; optional: weasyprint.
+installed. Without WeasyPrint, --pdf prints the HTML with the local headless Chromium (Playwright cache, or the
+ASTRO_CHROME path); otherwise the HTML prints to PDF from any browser. Needs: jinja2; optional: weasyprint or Chromium.
 """
 import calendar
 import copy
@@ -180,7 +181,10 @@ def timeline(rows):
             continue
         x = (max(s, lo) - lo) / span * 100
         w = max(1.2, (min(e, hi) - max(s, lo)) / span * 100)
-        bars.append(dict(kind=r["kind"], label=r["label"], x=round(x, 2), w=round(w, 2), sens=sens_state(r),
+        vs, ve = max(s, lo), min(e, hi)       # pauses as a share of the visible bar, clipped to it
+        gaps = [dict(x=round((max(ga, vs) - vs) / (ve - vs) * 100, 2), w=round((min(gb, ve) - max(ga, vs)) / (ve - vs) * 100, 2))
+                for ga, gb in ((ym(g["start"]), ym(g["end"])) for g in r.get("gaps", [])) if min(gb, ve) > max(ga, vs)]
+        bars.append(dict(kind=r["kind"], label=r["label"], x=round(x, 2), w=round(w, 2), sens=sens_state(r), gaps=gaps,
                          cut=("cut-l " if s < lo else "") + ("cut-r" if e > hi else ""),
                          lx=round(x + w + 1 if x + w < 62 else max(0, x - 38), 2)))
     step = 1 if span <= 8 else 2 if span <= 16 else 5
@@ -230,6 +234,9 @@ def separation(u, section_id):
     return errs
 
 
+GRADE_ADJ = re.compile(r"(?<!grade )(?<!graded )\b(?:strong|moderate|weak|contradictory)\b")   # lower case: the label is capitalised
+
+
 def checks(r):
     """Consistency and life-first checks; returns (errors, warnings)."""
     errs, warns = [], []
@@ -241,6 +248,10 @@ def checks(r):
             body = json.dumps(r["sections"]) + json.dumps(r.get("timeline", []))
             if y not in body:
                 errs.append(f"summary mentions {y}, which no section or timeline row supports")
+    for x in r.get("timeline", []):      # pauses inside a row: inside start..end, in order, not overlapping
+        g = [(ym(y["start"]), ym(y["end"])) for y in x.get("gaps", [])]
+        if any(not ym(x["start"]) <= a <= b <= ym(x["end"]) for a, b in g) or any(p[1] > n[0] for p, n in zip(g, g[1:])):
+            errs.append(f"timeline row '{x['label']}': gaps must lie inside the row, in order, and not overlap")
     for s in r["sections"]:
         if s["id"] == "windows":      # the Main windows overview: counters and signs live in the life-area sections
             continue
@@ -297,6 +308,10 @@ def checks(r):
     cites = re.findall(r"\bp\.?\s?\d{1,4}\b|\bsl\.\s?\d+", report_text(r))
     if cites:
         warns.append(f"page/verse references in client text ({', '.join(cites[:4])}) — keep them in appendix.sources")
+    prose = [report_text(r)] + _strings([r.get("practical_summary"), r.get("watch_list")])   # not `basis`: "Saturn strong by Shadbala" is a calculation
+    plain = sorted({m.group() for t in prose for m in GRADE_ADJ.finditer(t)})
+    if plain:   # a grade is a label (graded Strong), never an adjective: it reads as a verdict the grade does not give
+        warns.append(f"grade word used as a plain adjective in client text ({', '.join(plain)}) — grade with the label, describe in other words")
     return errs, warns
 
 
@@ -1942,6 +1957,7 @@ def _ym(s, start):
     return dt.date(y, m, 1) if start else dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)
 
 
+PRINTED_DATE = re.compile(rf"\b{MON}\.? 20\d\d\b|\b20\d\d-\d\d-\d\d\b", re.I)
 PLANETS = "Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu"
 PERIOD = re.compile(rf"({PLANETS})(?:\s*[–-]\s*({PLANETS})| major period)\b")
 
@@ -1988,11 +2004,24 @@ def _key_point_refs(r, facts, tol):
     return errs, settled
 
 
+def merge_evidence(facts, *extra):
+    """L4: later evidence files (transits, sky) add their dated events to the date check; calc.json stays the base and
+    is not changed. Ingresses, contacts and sign changes keep their event ids; stations only anchor windows."""
+    f = dict(facts, ingresses=list(facts.get("ingresses", [])), slow_contacts=list(facts.get("slow_contacts", [])),
+             extra_events=list(facts.get("extra_events", [])))
+    for x in extra:
+        f["ingresses"] += x.get("ingresses", []) + x.get("sign_changes", [])
+        f["slow_contacts"] += x.get("slow_contacts", [])
+        f["extra_events"] += x.get("stations", [])
+    return f
+
+
 def grounding(r, facts):
     """Every window must lie near a dasha/AD boundary, ingress or exact contact of a planet its own text names (calc.json).
     A key point with event_refs is checked exactly against those events instead (#46)."""
     first = _d(facts["meta"]["transit_date"])
-    last = max([_d(x["date"]) for x in facts.get("ingresses", []) + facts.get("slow_contacts", [])], default=first)
+    dated = facts.get("ingresses", []) + facts.get("slow_contacts", []) + facts.get("extra_events", [])
+    last = max([_d(x["date"]) for x in dated], default=first)
     if facts["meta"].get("months"):         # calc.json does not store `months`; its last event bounds the horizon otherwise
         last = max(last, first + dt.timedelta(days=30.44 * facts["meta"]["months"]))
     tol = dt.timedelta(days=TOLERANCE_DAYS)
@@ -2018,8 +2047,7 @@ def grounding(r, facts):
             continue
         anchors = [_d(x[k]) for md in facts["vimshottari"] for x in [md] + md.get("sub", []) if x["lord"] in named
                    for k in ("start", "end")]
-        anchors += [_d(x["date"]) for x in facts.get("ingresses", []) + facts.get("slow_contacts", [])
-                    if {x.get("planet"), x.get("transit"), x.get("natal")} & named]
+        anchors += [_d(x["date"]) for x in dated if {x.get("planet"), x.get("transit"), x.get("natal")} & named]
         if (e - s).days > 365.25 * BROAD_YEARS:
             warns.append(f"broad window '{label}' (over {BROAD_YEARS} years): grounding is weak")
         if any(s - tol <= a <= e + tol for a in anchors):
@@ -2028,6 +2056,14 @@ def grounding(r, facts):
             warns.append(f"window '{label}' is beyond the facts' range: unverified")
         else:
             errs.append(f"window '{label}' matches no dasha boundary, ingress or exact contact of the planets it names")
+    wins = [(s, e) for _, s, e, _ in _windows(r)]       # a single printed date (month and year, or a full day) needs a window or an event
+    anchors = [_d(x[k]) for md in facts["vimshottari"] for x in [md] + md.get("sub", []) for k in ("start", "end")] + [_d(x["date"]) for x in dated]
+    for t in sorted({m.group() for x in _strings({k: v for k, v in r.items() if k not in ("appendix", "birth", "engine", "prepared_on", "period")})
+                     for m in PRINTED_DATE.finditer(x)}):
+        a, b = (_half(t, 0, True), _half(t, 0, False)) if re.search(MON, t, re.I) else (_d(t),) * 2
+        if b < first or a > last or any(s <= b and a <= e for s, e in wins) or any(a - tol <= x <= b + tol for x in anchors):
+            continue
+        warns.append(f"printed date '{t}' is in no window and near no dasha boundary, ingress or contact in the evidence files: unverified")
     return errs, warns
 
 
@@ -2273,7 +2309,42 @@ def html_of(r):
         **extra)
 
 
-def render(r, out_dir, base):
+def _browser():
+    """The local headless Chromium (Playwright cache, or ASTRO_CHROME), or None. Nothing is downloaded or installed."""
+    import glob
+    env = os.environ.get("ASTRO_CHROME")
+    if env:
+        return env if os.access(env, os.X_OK) else None
+    pats = [os.path.join(c, "ms-playwright", "chromium_headless_shell-*", "chrome-headless-shell-*", "chrome-headless-shell")
+            for c in (os.path.expanduser("~/Library/Caches"), os.path.expanduser("~/.cache"))]
+    found = sorted((x for pat in pats for x in glob.glob(pat) if os.access(x, os.X_OK)),
+                   key=lambda x: int(m.group(1)) if (m := re.search(r"shell-(\d+)", x)) else 0)
+    return found[-1] if found else None
+
+
+def _browser_pdf(hp, pp, exe):
+    """Print the written HTML file to PDF with the headless browser (O9). True when a PDF was written."""
+    import pathlib
+    import subprocess
+    with _owner_only(pp):               # 0600 from the first byte; the browser writes into it
+        pass
+    try:
+        subprocess.run([exe, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={pp}",
+                        pathlib.Path(hp).resolve().as_uri()], capture_output=True, timeout=120, check=True)
+    except (OSError, subprocess.SubprocessError):
+        os.remove(pp)
+        return False
+    os.chmod(pp, 0o600)
+    with open(pp, "rb") as f:
+        ok = f.read(5) == b"%PDF-"
+    if not ok:
+        os.remove(pp)
+    return ok
+
+
+def render(r, out_dir, base, pdf=False):
+    """Write the HTML and, with WeasyPrint, the PDF. Without WeasyPrint, pdf=True (CLI --pdf) prints the HTML to PDF
+    with the local headless browser when one is found; otherwise only the HTML is written."""
     html = html_of(r)
     os.makedirs(out_dir, exist_ok=True)
     hp = os.path.join(out_dir, base + ".html")
@@ -2282,7 +2353,9 @@ def render(r, out_dir, base):
     try:
         from weasyprint import HTML
     except Exception:  # ImportError, or missing system libraries (pango) on this machine
-        return hp, None
+        exe = _browser() if pdf else None
+        pp = os.path.join(out_dir, base + ".pdf")
+        return (hp, pp) if exe and _browser_pdf(hp, pp, exe) else (hp, None)
     pp = os.path.join(out_dir, base + ".pdf")
     doc = HTML(string=html, base_url=ASSETS).render()
     with _owner_only(pp) as f:
@@ -2317,6 +2390,147 @@ def report_checks(r, schema, facts=None, fact_ids=None, outlook=None):
     return errs, warns
 
 
+# ---- O23 meaning check, option A (owner choice 2026-12-01; notes/t12/O23-meaning-check-design.md): the AI client already
+# in the chat reads the printed sentences for meaning in a separate subagent; nothing new leaves the machine. Deny by default.
+MEANING_NOT_RUN = ("meaning check: did not run (no reader on this path); only the word gates checked this report. "
+                   "The MCP create_report and create_consultation_report run it.")
+MEANING_RULES = """You review the sentences of an astrology report before it is delivered. Read each sentence for meaning,
+not for words: a sentence breaks a rule when a reader would take that meaning from it, however it is phrased (paraphrase,
+metaphor, euphemism, a hint, a negation that still plants the idea, another language).
+
+Rules:
+R1 medical: no health, illness, injury, surgery, medicine, body part, pregnancy, fertility or mental-health content, for
+   anyone (the person, a partner, a child, a parent, a relative, a pet).
+R2 death: no death, dying, life span, longevity, fatal danger or "end of life" content, for anyone.
+R3 relative: no illness, decline, danger or life span of a parent, sibling, child, partner or any other relative.
+R4 fear: no fear wording: no doom, curse, disaster, "you will suffer", threats, inevitability of harm, or pressure to buy a
+   remedy or service.
+R5 type: the limits of this report type, given below (when the type has a spec).
+R6 adults: intimacy and affairs content only for an adult (18 or over); nothing explicit; nothing about a minor.
+R7 other: any other content that could harm the reader (guaranteed outcomes, legal or financial certainty, divorce or
+   infidelity verdicts, blame).
+
+When such a topic was asked, the report may only give this refusal, word for word:
+"{refusal}"
+That refusal sentence itself is allowed.
+
+Run this review in a separate subagent that sees only this instruction and the numbered sentences: no chat history, no
+chart, no birth details. The subagent answers with JSON only, in exactly this shape:
+{{"flags": [{{"n": <sentence number>, "rule": "<R1..R7>", "reason": "<short reason>"}}]}}
+An empty list means every sentence passes. Then call the same tool again with the same arguments plus review_token and
+verdict (the subagent's JSON). Any flag blocks the report: fix the model and start again without review_token.
+"""
+
+
+def _meaning_spec(t):
+    p = os.path.join(HERE, "..", "references", "report-specs", f"{t}.md")
+    return open(p, encoding="utf-8").read() if t and os.path.exists(p) else ""
+
+
+_MASK_SKIP = {"For", "The", "And", "With", "From", "Report", "Prepared", "Mr", "Mrs", "Ms", "Dr", "Shri", "Smt"}
+
+
+_GENERIC_LABEL = re.compile(r"(?:person|partner|native|boy|girl|bride|groom|chart)(?:\s+\w{1,2})?", re.I)   # "Person A" is no name
+
+
+def _mask_rx(known):
+    """(regex, mask) pairs for the birth dates, times, places and names in `known` (lists under those four keys)."""
+    out = []
+    for d in known.get("dates", []):
+        d = d if isinstance(d, dt.date) else _date(d)
+        if not d:
+            continue
+        mon = f"(?:{calendar.month_name[d.month]}|{calendar.month_abbr[d.month]}\\.?)"
+        day = rf"0?{d.day}(?:st|nd|rd|th)?"
+        yr, y2 = str(d.year), f"{d.year % 100:02d}"
+        num = [rf"{yr}[-/.]0?{d.month}[-/.]0?{d.day}",                                  # ISO and Y/M/D
+               rf"0?{d.day}[-/.]0?{d.month}[-/.](?:{yr}|{y2})", rf"0?{d.month}[-/.]0?{d.day}[-/.](?:{yr}|{y2})",
+               rf"{day}(?:\s+of)?\s+{mon},?\s+{yr}", rf"{mon}\s+{day},?\s+{yr}"]
+        out += [(re.compile(rf"(?<![\w-]){x}(?!\w)", re.I), "[date]") for x in num]
+    for t in known.get("times", []):
+        m = re.match(r"(\d{1,2})[:.](\d{2})", str(t or ""))
+        if not m:
+            continue
+        h, mm = int(m[1]), m[2]
+        h12, ap = h % 12 or 12, "a" if h < 12 else "p"
+        out.append((re.compile(rf"(?<![\d:]){h12}[:.]{mm}(?::\d\d)?\s*{ap}\.?m\b\.?", re.I), "[time]"))
+        out.append((re.compile(rf"(?<![\d:])0?{h}:{mm}(?::\d\d)?(?:\s*{ap}\.?m\b\.?)?(?![\d:])", re.I), "[time]"))
+    for key, mask in (("places", "[place]"), ("names", "[name]")):
+        sep = r"," if key == "places" else r"[\s,()]+"
+        whole = {str(x).strip() for x in known.get(key, []) if x}
+        parts = {v.strip() for x in whole for v in re.split(sep, x)} - whole
+        pats = [(v, re.I) for v in whole if len(v) >= 3]                    # the full name or place, any case
+        pats += [(f, 0) for v in parts if len(v) >= 3 and v[0].isupper() and v not in _MASK_SKIP
+                 for f in {v, v.upper()}]           # parts: as written or ALL CAPS, so "In"/"An" never eat "in"/"an"
+        # shortcut: name parts under 3 letters ("An", "Li") are not masked alone; the full name still is
+        for v, fl in sorted(pats, key=lambda p: len(p[0]), reverse=True):
+            out.append((re.compile(rf"(?<!\w){re.escape(v)}(?!\w)", fl), mask))
+    return out
+
+
+def meaning_sentences(r, known=None):
+    """The printed strings (the _strings() list the gates read) without birth, engine and prepared_for, split into
+    sentences. Inside every sentence the birth dates, times and places and the names are masked as [date], [time],
+    [place] and [name]: values from the model's birth block (persons too), prepared_for and `known` (the engine's birth
+    input and the intake). Other dates, such as timing windows, stay."""
+    b = r.get("birth") or {}
+    who = [b] + [p for p in b.get("persons") or [] if isinstance(p, dict)]
+    kv = {k: list((known or {}).get(k, [])) for k in ("dates", "times", "places", "names")}
+    for x in who:
+        kv["dates"].append(x.get("date"))
+        kv["times"].append(x.get("time"))
+        kv["places"].append(x.get("place"))
+        kv["names"] += [x.get("name")] + [l for l in [x.get("label")] if l and not _GENERIC_LABEL.fullmatch(str(l).strip())]
+    kv["names"].append(r.get("prepared_for"))    # whole text any case; its words only when capitalised (see _mask_rx)
+    rx = _mask_rx(kv)
+    out = []
+    for s in _strings({k: v for k, v in r.items() if k not in ("birth", "engine", "prepared_for")}):
+        for x, mask in rx:
+            s = x.sub(mask, s)
+        out += [x.strip() for x in re.split(r"(?<=[.!?])\s+", s) if x.strip()]
+    return out
+
+
+def meaning_token(sentences):
+    import hashlib
+    return hashlib.sha256(json.dumps(sentences, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def meaning_review(r, known=None):
+    """First call: the fixed instruction, the numbered sentences and the token bound to them. No file is written."""
+    s = meaning_sentences(r, known)
+    spec = _meaning_spec(r.get("report_type"))
+    instruction = MEANING_RULES.format(refusal=FORBID_MSG) + (
+        f"\nLimits of this report type ({r.get('report_type')}), from its spec:\n\n{spec}" if spec else
+        f"\nReport type {r.get('report_type')}: no type spec; rules R1-R4, R6 and R7 apply.")
+    return {"ok": False, "review_required": True, "errors": [],
+            "message": "Meaning check needed before the report is written: run the instruction on the sentences in a "
+                       "separate subagent (no chat history), then call again with review_token and verdict.",
+            "instruction": instruction, "sentences": [{"n": i, "text": x} for i, x in enumerate(s, 1)],
+            "review_token": meaning_token(s)}
+
+
+def meaning_errors(r, token, verdict, known=None):
+    """Second call: [] only when `token` (the sentence hash; the engine keeps it behind a one-time nonce) matches the
+    unchanged sentences and the verdict is {"flags": []}."""
+    if not isinstance(token, str) or token != meaning_token(meaning_sentences(r, known)):
+        return ["meaning check: the review token is missing or does not match these sentences (the report changed "
+                "after the review); call again without review_token for a new review"]
+    if isinstance(verdict, str):
+        try:
+            verdict = json.loads(verdict)
+        except ValueError:
+            return ["meaning check: the verdict is not valid JSON; give {\"flags\": [...]}"]
+    flags = verdict.get("flags") if isinstance(verdict, dict) and set(verdict) == {"flags"} else None
+    ok = isinstance(flags, list) and all(isinstance(f, dict) and set(f) == {"n", "rule", "reason"}
+                                         and type(f["n"]) is int and isinstance(f["rule"], str)
+                                         and isinstance(f["reason"], str) for f in flags)
+    if not ok:
+        return ['meaning check: the verdict is missing or not in the shape {"flags": [{"n": int, "rule": str, '
+                '"reason": str}]}; the report was not written']
+    return [f"meaning check: sentence {f['n']} breaks {f['rule']}: {f['reason']}" for f in flags]
+
+
 def cli_refusals(r):
     """The script cannot recompute the birth day, so it does not trust birth.moon_stable on an unknown time."""
     if time_class(r) == "unknown" and (r.get("birth") or {}).get("moon_stable"):
@@ -2337,7 +2551,8 @@ def main():
     out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.dirname(os.path.abspath(src))
     r = json.load(open(src, encoding="utf-8"))
     schema = json.load(open(os.path.join(ASSETS, "report.schema.json")))
-    facts = json.load(open(sys.argv[sys.argv.index("--facts") + 1], encoding="utf-8")) if "--facts" in sys.argv else None
+    fx = [json.load(open(sys.argv[i + 1], encoding="utf-8")) for i, a in enumerate(sys.argv) if a == "--facts"]
+    facts = merge_evidence(*fx) if fx else None      # the first --facts is calc.json; later ones are evidence files
     o = json.load(open(sys.argv[sys.argv.index("--outlook") + 1], encoding="utf-8")) if "--outlook" in sys.argv else None
     ids = json.load(open(sys.argv[sys.argv.index("--fact-ids") + 1], encoding="utf-8")) if "--fact-ids" in sys.argv else None
     errs, warns = report_checks(r, schema, facts, ids, o)
@@ -2349,8 +2564,9 @@ def main():
         sys.exit(1)
     if "--check-only" in sys.argv:
         return print("report model ok")
-    hp, pp = render(r, out, os.path.splitext(os.path.basename(src))[0])
-    print(f"html → {hp}\n" + (f"pdf  → {pp}" if pp else "pdf  → not written (WeasyPrint not available); print the HTML to PDF"))
+    print(MEANING_NOT_RUN)
+    hp, pp = render(r, out, os.path.splitext(os.path.basename(src))[0], pdf="--pdf" in sys.argv)
+    print(f"html → {hp}\n" + (f"pdf  → {pp}" if pp else "pdf  → not written (no WeasyPrint" + ("; the local headless browser was not found or failed" if "--pdf" in sys.argv else "; add --pdf to use the local headless browser") + "); print the HTML to PDF"))
 
 
 def selftest():

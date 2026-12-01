@@ -6,10 +6,46 @@ problem was observed, what exposed it, what changed, why that solution, and how 
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-12-02
+
+A second check that reads each report for meaning, added because the word gates leak (3.12.0 known limits).
+
+### Added
+- **Meaning check for reports (MCP).** `create_report` and `create_consultation_report` now take two calls. After the
+  word gates pass, the first call writes nothing. It returns the report's sentences, numbered, with the birth date, time,
+  place and name masked; a review instruction (rules R1-R7 and the type's spec); and a random review token that works
+  once and expires after 30 minutes. The client reviews the sentences in a separate subagent with no chat history, then
+  calls again with the token and the verdict. The report is written only when the verdict is exactly `{"flags": []}`.
+  Anything else blocks it.
+- The report command and the astro-report skill may start a subagent (`Agent` in `allowed-tools`), for that review.
+- CLI `astro report --out <folder>`.
+- Report renderer: repeatable `--facts` for extra evidence files (no false "beyond range" warnings); timeline `gaps`;
+  warnings for a grade word used as a plain adjective and for a printed single date with no window or anchor.
+
+### Changed
+- An engine with its own skill folder uses it, even when a settings file pins an older copy.
+- Catalog: publisher, base text and translation layer from the books' title pages, where a page shows them.
+
+### Validation
+- Blind test of the meaning check: a separate writer made 105 must-refuse and 105 must-pass sentences over 21 report
+  families. Blind readers refused 105 of 105 and blocked none of the must-pass sentences. A shuffled re-run with fresh
+  readers gave the same result (105 of 105, 0 of 94).
+- Four review rounds by agents that wrote none of the code; the last said READY.
+- Test parts: reports 2247 passed, 6 skipped; safety 1206 passed, 20 skipped; skill 154 passed, 1 skipped; engine 502;
+  charts 172; privacy 310 passed, 2 skipped; knowledge 159 passed, 8 skipped. Every public gate passed.
+
+### Known limits
+- The CLI, REST and Python paths have no reader. They print one line saying the meaning check did not run.
+- The check trusts the client to run the review honestly. The token stops a forged or reused review, not a dishonest
+  reviewer.
+- Name parts under 3 letters are not masked on their own; the full name is.
+- The blind sets were written and read by Claude models, and every family had exactly 5 must-refuse sentences.
+- Review tokens live in the server's memory, so a restart drops pending reviews.
+
 ## [3.12.0] - 2026-11-22
 
 Batches 4 to 6 of the report library, shipped with known limits by owner decision (2026-11-21:
-"Ship as known limits"). Owner decisions on the content are in `notes/t11/batch4-6/DECISIONS.md` (2026-11-20).
+"Ship as known limits").
 
 ### Added
 - **Eight report types:** jupiter-transit, rahu-ketu, varshaphal, sade-sati, mangal-dosha, raj-yoga, match and
@@ -43,7 +79,7 @@ Batches 4 to 6 of the report library, shipped with known limits by owner decisio
 - `references/timing.md` section 3 gained the Kantaka line.
 
 ### Known limits
-Shipped with these by owner decision. Exact counts are from `notes/t11/batch4-6/REVIEW.md`.
+Shipped with these by owner decision. The counts come from the project's own review rounds.
 - **The per-family wording gates are word rules and leak.** Re-check 1 (2026-11-20): 51 of 127 fresh must-refuse
   sentences were refused; the fear gate refused 0 of 19. Fixes were made after it, but the review rounds stopped with
   these gates still open (fear, Mangal, match, raj promises, node aspects, Lal Kitab words); more stems will not close them.
@@ -72,7 +108,7 @@ Shipped with these by owner decision. Exact counts are from `notes/t11/batch4-6/
 - **Adult gate by birth date.** Intimacy and affairs refuse when the birth date makes the person under 18.
 - **Relative-baby fixed shapes.** A relative's baby question (for example a sister's) routes with timing and is not
   blocked; the family report allows neutral fixed-shape lines such as "Your sister may welcome a baby in 2028."
-  (owner decisions of 2026-11-19, `notes/t11/batch3/DECISIONS-DRAFT.md`).
+  (owner decisions of 2026-11-19).
 - The registry now lists 30 types: 20 built, 10 planned.
 
 ### Fixed
@@ -82,8 +118,7 @@ Shipped with these by owner decision. Exact counts are from `notes/t11/batch4-6/
 ### Known limits
 - Batch 3 shipped with known limits by owner decision (2026-11-19). The reviewer's first review and re-checks 1 and 2
   were NOT READY. In re-check 2, 48 of 75 new must-refuse sentences passed (children 20 of 25, intimacy 14 of 25,
-  affairs 14 of 25); the family relative-baby lines, routing and all must-pass sentences were correct. Findings R2-1 to
-  R2-6 are in `notes/t11/batch3/REVIEW.md` (Re-check 2).
+  affairs 14 of 25); the family relative-baby lines, routing and all must-pass sentences were correct.
 - Last test parts: reports 1757 passed, 5 skipped; safety 1205 passed, 20 skipped.
 
 ## [3.10.0] - 2026-11-19

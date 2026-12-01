@@ -22,7 +22,7 @@ not exist is dropped and named, never estimated.
 |---|---|---|---|
 | 1 | Scope line | `scope` | top of "The short version" |
 | 2 | Confidence note | `confidence_note` (grade words only) | under the scope line |
-| 3 | Basis, tagged | each unit's `claim_type` (+ `basis`) | a "Calculated fact" chip for `fact`, "Interpretation" for the rest; chart basis in the appendix table |
+| 3 | Basis, tagged | each unit's `claim_type` (+ `basis`) | a label by claim kind (Calculated fact, Traditional rule, Interpretation, Prediction, Speculative; the raw claim_type words are not printed); chart basis in the appendix table |
 | 4 | Core reading | `sections[]` in the spec's order | life units |
 | 5 | Timeline | `windows` section + `timeline[]` | one timing framework: the windows section names each window once; the other sections point to it by name |
 | 6 | Ranking / verdict table | `ranking[]` (`item`, `support` grade, `why`, `window`, `caution`) | after the timeline (kundli: under the short version, as the snapshot) |

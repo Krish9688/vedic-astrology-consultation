@@ -1675,11 +1675,14 @@ def pdf_check(path, expect_min_pages=12):
     return out
 
 
-def report(pack, model, out_dir, base, rr, schema, formats=("html", "pdf", "docx")):
-    """Check, then write the files. Returns {ok, errors | warnings, html, pdf, docx, pdf_problems}."""
+def report(pack, model, out_dir, base, rr, schema, formats=("html", "pdf", "docx"), gate=None):
+    """Check, then write the files. Returns {ok, errors | warnings, html, pdf, docx, pdf_problems}. `gate(r)` (the O23
+    meaning check) runs on the converted report model after the checks pass; a dict it returns is returned unwritten."""
     errs, warns = all_checks(pack, model, rr, schema)
     if errs:
         return {"ok": False, "errors": errs, "warnings": warns}
+    if gate and (stop := gate(as_report_model(pack, model))) is not None:
+        return stop
     html = html_of(pack, model, rr)
     os.makedirs(out_dir, mode=0o700, exist_ok=True)
     res = {"ok": True, "warnings": warns, "html": None, "pdf": None, "docx": None, "pdf_problems": []}
