@@ -6,6 +6,42 @@ problem was observed, what exposed it, what changed, why that solution, and how 
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-12-02
+
+A second check that reads each report for meaning, added because the word gates leak (3.12.0 known limits).
+
+### Added
+- **Meaning check for reports (MCP).** `create_report` and `create_consultation_report` now take two calls. After the
+  word gates pass, the first call writes nothing. It returns the report's sentences, numbered, with the birth date, time,
+  place and name masked; a review instruction (rules R1-R7 and the type's spec); and a random review token that works
+  once and expires after 30 minutes. The client reviews the sentences in a separate subagent with no chat history, then
+  calls again with the token and the verdict. The report is written only when the verdict is exactly `{"flags": []}`.
+  Anything else blocks it.
+- The report command and the astro-report skill may start a subagent (`Agent` in `allowed-tools`), for that review.
+- CLI `astro report --out <folder>`.
+- Report renderer: repeatable `--facts` for extra evidence files (no false "beyond range" warnings); timeline `gaps`;
+  warnings for a grade word used as a plain adjective and for a printed single date with no window or anchor.
+
+### Changed
+- An engine with its own skill folder uses it, even when a settings file pins an older copy.
+- Catalog: publisher, base text and translation layer from the books' title pages, where a page shows them.
+
+### Validation
+- Blind test of the meaning check: a separate writer made 105 must-refuse and 105 must-pass sentences over 21 report
+  families. Blind readers refused 105 of 105 and blocked none of the must-pass sentences. A shuffled re-run with fresh
+  readers gave the same result (105 of 105, 0 of 94).
+- Four review rounds by agents that wrote none of the code; the last said READY.
+- Test parts: reports 2247 passed, 6 skipped; safety 1206 passed, 20 skipped; skill 154 passed, 1 skipped; engine 502;
+  charts 172; privacy 310 passed, 2 skipped; knowledge 159 passed, 8 skipped. Every public gate passed.
+
+### Known limits
+- The CLI, REST and Python paths have no reader. They print one line saying the meaning check did not run.
+- The check trusts the client to run the review honestly. The token stops a forged or reused review, not a dishonest
+  reviewer.
+- Name parts under 3 letters are not masked on their own; the full name is.
+- The blind sets were written and read by Claude models, and every family had exactly 5 must-refuse sentences.
+- Review tokens live in the server's memory, so a restart drops pending reviews.
+
 ## [3.12.0] - 2026-11-22
 
 Batches 4 to 6 of the report library, shipped with known limits by owner decision (2026-11-21:
