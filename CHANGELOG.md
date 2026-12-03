@@ -6,6 +6,23 @@ problem was observed, what exposed it, what changed, why that solution, and how 
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-03
+
+Contradiction register rows from the new Phaladeepika map, and a meaning check of three source maps.
+
+### Added
+- `references/contradiction-register.md`: 35 rows (CR-X23 to CR-X58, one gap) where two translations of Phaladeepika, or
+  Phaladeepika and another mapped book, differ. Every row names both readings and picks no side.
+
+### Fixed
+- CR-V08: the sign in the Mars and Saturn row is Cancer only (PD X.3).
+
+### Validation
+- Each new row was read on both cited pages by two reviewers. Blind comparison of the old and new skill text: parity
+  (234 against 237 of 300; 2 wins each, 2 ties; 6 questions, one grader). The tested text also held a rewording of CR-V04
+  that was withdrawn afterwards, so the exact final text was not tested.
+
+
 ## [3.13.0] - 2026-12-02
 
 A second check that reads each report for meaning, added because the word gates leak (3.12.0 known limits).

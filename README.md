@@ -28,7 +28,7 @@ git clone https://github.com/Krish9688/vedic-astrology-consultation && cd vedic-
 
 Platforms: macOS and Linux. On Windows, use WSL 2.
 
-Current version: 3.13.0 (skill v3.13; plugin, engine and skill share one number), released 2026-12-02. Changes: [CHANGELOG.md](CHANGELOG.md) and [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md).
+Current version: 3.14.0 (skill v3.14; plugin, engine and skill share one number), released 2026-12-03. Changes: [CHANGELOG.md](CHANGELOG.md) and [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md).
 
 ## What it does
 
