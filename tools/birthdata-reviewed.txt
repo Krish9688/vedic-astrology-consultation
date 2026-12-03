@@ -456,3 +456,8 @@ a0763741325987d3  published-book-example
 b276a0e571ad91fc  invented-test-input
 c229a41d3579a154  invented-test-input
 eb9c923cec270a71  invented-test-input
+# 2026-12-03 (T14.REG): 3 lines of knowledge/graph/GRAPH_REPORT.md, one example chart printed in the registered book KNRT (already in the extraction); reviewed by Krish
+d9ac22466a91cd65  published-book-example
+aedd5d08075afd0f  published-book-example
+5bd26913c47e6987  published-book-example
+2a38e1ed2ac12aca  published-book-example
