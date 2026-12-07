@@ -1,4 +1,4 @@
-# Knowledge system: Graphify knowledge graph over the astrology library (v3.14; 51 books registered, 20 with source maps; graph: 32,700 nodes, 282,969 edges, graph.json of 2026-12-03)
+# Knowledge system: Graphify knowledge graph over the astrology library (v3.14; 51 books registered, 21 with source maps; graph: 32,919 nodes, 284,257 edges, graph.json of 2026-12-07)
 
 > **Editions.** This describes the owner's build. The public edition (from 3.7.0) carries the Lal Kitab rules, code and
 > remedies but not the Lal Kitab knowledge base, its audit, the Varshaphal table or any graph. `kg.py` and `search.py`
@@ -225,3 +225,4 @@ hybrid 0.75 (17 cases). The book verdicts behind the rebuild are in the workspac
 
 `tools/kg/user_guide.py` turns these counts into one page of the offline user guide (`docs/USER-GUIDE.html`). It reads
 counts only, never names a book, and `--check` fails when the page is stale. Run it after every rebuild.
+

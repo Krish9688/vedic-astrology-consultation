@@ -61,6 +61,16 @@ and the retrieval test. Then read the reports in `validation/`:
 - `duplicates.md`: near-identical rules or pages (review; nothing is merged);
 - `entity_linking_review.md`: if a word is mislinked often, tighten it in `astrology-prediction/scripts/vocab.py`.
 
+**5a. Check the map's meaning.** Each map is read against its cited pages by an agent that wrote none of it. Bullets flagged by the shared medical and
+death word list are skipped unread. Verdicts: OK, wrong, missing condition, wrong page, wrong tag. Every fix is
+rechecked by a different agent, and nothing is mirrored before that recheck passes. The map validator
+(`tools/kg/validate_map.py`) only tests word overlap with the page, so it is not a meaning check. Pages in Devanagari
+(Hindi or Sanskrit) share no English words with a paraphrase: such a map passes the validator only with a
+meaning-check report `validation/sourcemaps/<name>.meaning.md` that names the map's sha256 and ends "Verdict: READY".
+Readers also look for medical or death lines the word list misses (it missed 15 in SARH and UKAL). Then add the map to the `ARCHIVE`
+list in `tools/export_repo.py`, one map at a time, after the owner clears its flagged lines; the test in
+`tests/test_export.py` pins that list. The public export never takes source maps.
+
 **6. Record disagreements.** If the new book contradicts a rule already in the library, add a row to
 `astrology-prediction/references/contradiction-register.md` (both positions with pages); it becomes a Contradiction
 node on the next rebuild. Add the book to `references/source-index.md` §1.

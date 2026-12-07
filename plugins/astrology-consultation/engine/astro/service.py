@@ -334,11 +334,15 @@ def divisional_chart(b: BirthInput, division: int, o: Options = DEFAULTS) -> dic
 def dasha(b: BirthInput, o: Options = DEFAULTS, levels: int = 3, from_date=None, to_date=None) -> dict:
     """levels 1-3 (mahadasha, +antardasha, +pratyantar) and an optional from/to window (periods overlapping it) trim the
     list for a chat client (F19); `running` is always taken from the full tree. Defaults: everything, as before."""
-    if levels not in (1, 2, 3):
+    if type(levels) is not int or levels not in (1, 2, 3):          # bool is an int: levels=True is not 1
         raise ValueError("levels must be 1, 2 or 3")
-    lo, hi = (str(x) if x else None for x in (from_date, to_date))
+    try:                                    # parsed, so the window compares dates, not whatever text was given
+        lo, hi = (dt.date.fromisoformat(str(x)) if x else None for x in (from_date, to_date))
+    except ValueError:
+        raise ValueError("from_date and to_date must be dates (YYYY-MM-DD)") from None
     if lo and hi and lo > hi:
         raise ValueError("from_date is after to_date")
+    lo, hi = (x and x.isoformat() for x in (lo, hi))                # period dates are ISO text (YYYY-MM-DD)
     c = _compute(b, o, extras=False)
     on = _args(b, o)[1]["on"]
     running = next(([md["lord"], ad["lord"], pd["lord"]] for md in c["vimshottari"] for ad in md["sub"]
