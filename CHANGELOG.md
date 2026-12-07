@@ -6,6 +6,19 @@ problem was observed, what exposed it, what changed, why that solution, and how 
 
 ## [Unreleased]
 
+
+### Engine
+- `get_dasha` refuses `levels=True` (a bool passed as level 1) and malformed `from_date`/`to_date`; dates are compared
+  as dates, not text. The sade sati label check skips days on which Saturn cannot reach the sign (at most 0.2 degrees a
+  day): about 25 ephemeris calls instead of about 246 on average, with the same labels (checked every 10 days over 60
+  years and at every Saturn sign change).
+
+### Reports
+- Under an approximate birth time, a unit citing D24 or the arudha lagna must carry `sensitivity` and be graded Weak
+  or Moderate at most. The Saturn-over-the-Moon-sign rows in the wealth, education and reputation reports are labelled
+  background markers, and a window resting on a transit alone, with no dasha named, is refused. "Major period" and
+  "<planet> period" still count as a dasha basis; only a Strong grade is refused for a D24 or arudha unit.
+
 ## [3.14.0] - 2026-12-03
 
 Contradiction register rows from the new Phaladeepika map, and a meaning check of three source maps.

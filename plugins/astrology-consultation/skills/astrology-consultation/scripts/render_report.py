@@ -449,7 +449,8 @@ LK_SCOPE = "This is a Lal Kitab reading, kept apart from the Parashari reports: 
 RIN_NOTE = ("A rin (debt) here is traditional family symbolism read from the birth chart only: it names no debt, blames no one "
             "and is not a curse.")
 PITRI = re.compile(r"\bpit(?:r|ri|ru)\s?rin\b", re.I)
-DASHA_BASIS = re.compile(r"\w*dasha\b|\b(?:periods?|sub-periods?|bhukti|MD|AD)\b", re.I)
+DASHA_BASIS = re.compile(r"\w*dasha\b|\b(?:sub-periods?|bhukti|major periods?)\b|\b(?-i:MD|AD)\b"
+                         r"|\b(?:Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)(?:-\w+)? periods?\b", re.I)
 LEDGER = {"fact": "Confirmed", "rule": "Inferred", "interpretation": "Inferred", "prediction": "Hypothesis",
           "speculation": "Hypothesis"}
 PARTNER_CAVEAT = ("This is an archetype derived from the chart. It is not a description of a real person. Appearance "
@@ -466,6 +467,7 @@ DAY = re.compile(rf"\b\d{{4}}-\d{{2}}-\d{{2}}\b|\b\d{{1,2}}(?:st|nd|rd|th)? {MON
 HOUSE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|"
                    r"eleventh|twelfth) (?:house|lord)\b|\bhouses?\b|\blagna\b|\bascendant\b|\bD-?(?:9|10)\b|\bnavamsa\b|"
                    r"\bdasamsa\b|\bdasha\b|\bmajor period\b|\bsub-period\b", re.I)
+D24_AL = re.compile(r"\bD-?24\b|\b(?-i:AL)\b|\barudha\b|\bsiddhamsa\b", re.I)
 TIME_DEP = re.compile(r"\b(?:house|lord|lagna|ascendant|D-?\d+|navamsa|dasamsa|dasha|period)\b", re.I)
 LOOKS = re.compile(r"\b(?:height|(?<!stand )(?<!stands )(?<!standing )tall|complexion|appearance(?! of)|good-looking|handsome|beautiful|physique|stature|hair|age gap|"
                    r"(?:slim|slender|stocky|athletic|sturdy|heavy|medium|lean) build)\b", re.I)
@@ -1866,6 +1868,10 @@ def spec_checks(r, fact_ids=None):
         for sent in re.split(r"(?<=[.!?;])\s+", s):
             if AFFAIR.search(sent) and OTHER.search(sent) and not OWN.search(sent):
                 errs.append(f"fidelity is read from the person's own chart only, never about another person: '{sent[:70]}'")
+    if t in ("wealth", "education", "reputation"):      # L5c: the dasha gives the event; a transit alone is a background marker
+        errs += [f"timeline row '{x.get('label')}': a {x['kind']} row must name a dasha or sub-period in its basis; a transit "
+                 "alone is a 'watch' row labelled a background marker" for x in r.get("timeline", [])
+                 if x["kind"] in ("window", "pressure") and not DASHA_BASIS.search(str(x.get("basis", "")))]
     tc = time_class(r)
     if tc != "exact":
         days = sorted({m.group() for s in strings for m in DAY.finditer(s)})
@@ -1877,6 +1883,12 @@ def spec_checks(r, fact_ids=None):
             errs += [f"[{s['id']}] '{u['theme'][:50]}' rests on a time-dependent factor but has no sensitivity "
                      "(get_birth_time_sensitivity)" for u in s.get("units", [])
                      if TIME_DEP.search(u.get("basis", "")) and not u.get("sensitivity")]
+        # L4: D24 and arudha lagna move with minutes of birth time; they carry a sensitivity and never grade above Moderate
+        errs += [f"[{s['id']}] '{u['theme'][:50]}' cites D24 or the arudha lagna under an approximate birth time: "
+                 "it needs a sensitivity and a grade no higher than Moderate"
+                 for s in r["sections"] for u in s.get("units", [])
+                 if D24_AL.search(f"{u.get('theme', '')} {u.get('basis', '')}")
+                 and (not u.get("sensitivity") or grades_of(u) & {"Strong"})]
     if tc == "unknown":
         errs += unknown_time_errors(r)
     srcs = (r.get("appendix") or {}).get("sources") or []

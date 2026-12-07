@@ -461,3 +461,11 @@ d9ac22466a91cd65  published-book-example
 aedd5d08075afd0f  published-book-example
 5bd26913c47e6987  published-book-example
 2a38e1ed2ac12aca  published-book-example
+# 2026-12-04 (T19): two BPHS map lines retagged; example charts printed in the BPHS translation; reviewed by Krish
+ef8911c43940eb97  published-book-example
+dc43360e34cc7365  published-book-example
+4e2b9ad1c98a0581  published-book-example
+633e675437da8527  published-book-example
+69daa71f6a13fa3f  published-book-example
+7cf9b55c2c43c02a  published-book-example
+b453f51e4aeb045e  published-book-example

@@ -10,10 +10,11 @@ from __future__ import annotations
 import datetime as dt
 import functools
 import hmac
-from typing import Optional, Union
+from typing import Annotated, Optional, Union
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import Strict
 
 from . import config, service as S
 
@@ -208,7 +209,7 @@ def get_dasha(date: dt.date, time: str, lat: float, lon: float, tz: Union[float,
               year: str = "sidereal",
         zone: Optional[str] = None, fold: Optional[int] = None,
         ayanamsa: str = "lahiri", calendar: str = "gregorian",
-        time_source: Optional[str] = None, levels: int = 3,
+        time_source: Optional[str] = None, levels: Annotated[int, Strict()] = 3,   # strict: JSON true is not 1
         from_date: Optional[dt.date] = None, to_date: Optional[dt.date] = None) -> dict:
     return S.dasha(_b(date, time, tz, lat, lon, zone, fold, calendar, time_source), _o(on, year=year, ayanamsa=ayanamsa),
                    levels, from_date, to_date)

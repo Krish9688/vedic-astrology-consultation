@@ -191,6 +191,23 @@ def station_episodes(stations, lon_of, natal):
     return out
 
 
+SATURN_MAX_SPEED = 0.2      # deg/day, above Saturn's fastest geocentric motion (about 0.13)
+
+
+def saturn_in_sign(at, sg, step, node="mean"):
+    """Is Saturn in sign `sg` at any of the daily samples at + step*k days, k = 1..365? The same answer as testing
+    every day, with fewer ephemeris calls: days on which Saturn is provably too far from the sign to reach it are
+    skipped (distance / SATURN_MAX_SPEED)."""
+    k = 1
+    while k <= 365:
+        lon = E.positions(E.jd_of(at + dt.timedelta(days=step * k)), node)["Sa"]["lon"]
+        if int(lon // 30) == sg:
+            return True
+        x = (lon - 30 * sg) % 360                   # outside the sign: 30 <= x < 360; distance to its nearer edge
+        k += max(1, int(min(x - 30, 360 - x) / SATURN_MAX_SPEED))
+    return False
+
+
 PERIODS = {"day": 1, "week": 7, "month": 30, "quarter": 92, "year": 365}
 TARAS = ["Janma", "Sampat", "Vipat", "Kshema", "Pratyak", "Sadhana", "Naidhana", "Mitra", "Parama Mitra"]
 FAST = {"Su", "Mo", "Ma", "Me", "Ve"}
@@ -278,13 +295,11 @@ def outlook(c, start, period, tz, yogini_rows=None, node="mean"):
                 # a retrograde loop across a zone edge lasts well under a year; one year of daily steps tells a
                 # first entry from a re-entry, and a final exit from a pause
                 at = dt.datetime.fromisoformat(ch["date"]) + dt.timedelta(hours=12 - tz)
-                in_sign = lambda sg, step, at=at: any(int(E.positions(E.jd_of(at + dt.timedelta(days=step * k)), node)["Sa"]
-                                                   ["lon"] // 30) == sg for k in range(1, 366))
                 if old and new:
                     text = f"Sade sati now: {new}"
                 elif new:
-                    text = f"Sade sati {'resumes' if in_sign(to, -1) else 'begins'}: {new}"
-                elif in_sign(frm, 1):
+                    text = f"Sade sati {'resumes' if saturn_in_sign(at, to, -1, node) else 'begins'}: {new}"
+                elif saturn_in_sign(at, frm, 1, node):
                     text = (f"Sade sati pauses (Saturn {'retrograde ' if (frm - to) % 12 == 1 else ''}"
                             f"into the {_ord((to - moon_sign) % 12 + 1)} from the Moon; it returns within a year)")
                 else:
