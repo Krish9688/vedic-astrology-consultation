@@ -2,6 +2,7 @@
 line, so it stays out of shell history):  {"date": "1992-03-14", "time": "09:40", "tz": 0, "lat": 51.5, "lon": -0.12}
 
   astro chart input.json [--md] [--out DIR]       astro sensitivity input.json [--md]
+  astro chart input.json --time-unknown           (no "time" in the file: only what holds for the whole day)
   astro dasha input.json [--on DATE] [--year 360]
   astro varga input.json --d 9                    astro consult "Will my career change?" input.json
   astro transits input.json [--months 24]         astro report model.json --input birth.json [--name NAME]
@@ -184,6 +185,8 @@ def main(argv=None):
             p.add_argument("--life-year", type=int, help="year of life N (default: the year running on --on)")
         if name == "chart":
             p.add_argument("--out")
+            p.add_argument("--time-unknown", action="store_true",
+                           help="no birth time: run every hour of the day and keep only what holds all day")
         if name in ("sensitivity", "applicability"):
             p.add_argument("--span", type=int, default=15, help="minutes either side (15..720)")
         if name == "varga":
@@ -341,6 +344,11 @@ def main(argv=None):
         if a.action == "evaluate":
             return predictions.evaluate(a.id, a.outcome, a.evaluation)
         return _print(predictions.rows() if a.action == "list" else predictions.scorecard(include_synthetic=a.synthetic))
+    if getattr(a, "time_unknown", False):
+        if a.out or a.md:
+            ap.error("--time-unknown prints JSON only; leave out --out and --md")
+        with open(a.input) as f:
+            return _print(S.time_unknown_chart(json.load(f), _opts(a)))
     b = _birth(a.input)
     if a.cmd == "network":
         return _print(S.topic_network(b, a.topic, a.planets))

@@ -469,3 +469,6 @@ dc43360e34cc7365  published-book-example
 69daa71f6a13fa3f  published-book-example
 7cf9b55c2c43c02a  published-book-example
 b453f51e4aeb045e  published-book-example
+# 2026-12-11 (L8 --time-unknown tests): date-search loop in _moon_change_day(); no person, synthetic.
+f872cfb959a637ba  synthetic-test-chart
+bf2b024c6e97803e  synthetic-test-chart
