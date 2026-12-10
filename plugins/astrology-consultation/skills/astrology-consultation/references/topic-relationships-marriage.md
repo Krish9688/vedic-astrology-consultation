@@ -86,11 +86,13 @@ own indicators in this chart:
 | Possible meaning | Its own indicators |
 |---|---|
 | Form of the union (own choice, outside the family's circle, partner married before) | Raman's 8th-house test and his supporting factors, above; 8th lord in the 7th or 8th [BEHARI2A p98, modern] |
-| Partner's background (another culture or country) | Saturn or Rahu tied to the 7th or its lord [LOL p401]; malefics in watery signs on the 8th with Jupiter's influence, one case [HJH2 p74–75]; 7th–12th links; Sun in the 7th [BEHARI2A p87, modern]; direction of the partner's home region from the strongest of 7th occupant, 7th lord and Venus [PD X.12; PDK p113], Weak |
+| Partner's background (another culture or country) | Saturn or Rahu tied to the 7th or its lord [LOL p401]; malefics in watery signs on the 8th with Jupiter's influence, one case [HJH2 p74–75]; 7th–12th links; Sun in the 7th [BEHARI2A p87, modern]; direction of the partner's country from the strongest of 7th occupant, 7th lord and Venus [PD X.12; PDK p113], Weak |
 | Courtship (how it starts) | Rahu in or on the 5th [HJH1 p221–222]; 5th–7th activity without the 2nd/11th (§1) |
 | Living arrangement (distance, not formalised, late) | 7th active without 2nd/11th or D9 support (§1); Saturn's delay (below) |
 | Intimate life | 12th house, its lord, Venus, Rahu in the 12th (§9) |
 | Not about relationships | the 10th lord tied to the 12th and afflicted: unusual work [HJH2 p266] → topic-career-money |
+
+Read the PARIVARTANA-* and partner-direction rows in the chart facts.
 
 Count distinct indicators (one placement counts once). Give the best two meanings, each with its indicators, and one
 clause on why the others are weaker. Counter-factors: Jupiter's aspect on the 7th, 8th or Venus, or a strong 7th lord

@@ -58,6 +58,19 @@ say only "other than the Sun / Moon"). All loci are the source maps' citations, 
 A neechabhanga clause that would hold only by counting the Moon as in a kendra from itself (the Moon as the lord in
 question, or the Moon itself debilitated) prints "undetermined": the texts do not say whether that counts.
 
+### Added in T26 (page-checked 2026-12-09)
+
+Page-checked in PD (printed pages). Parivartana lines print only when an exchange exists, one line per pair of the seven
+planets (nodes excluded); `*` is the pair, e.g. `-MaVe`. The partner-direction line is a computed fact, not a yoga: it
+prints after the Kuja lines with no holds mark and no base rate, and in the JSON as `F.partner.*`.
+
+| Id | Definition as implemented | Source (map) | Handled | Not handled |
+|---|---|---|---|---|
+| PARIVARTANA-DAINYA-PD6-* | two planets in each other's signs, either sign the 6th, 8th or 12th from the lagna; PD VI.33 reading: unwise acts and harsh words, trouble from opponents, undertakings interrupted | PD p59–61 (VI.32–34) | dainya is checked first, so a 3rd–6th/8th/12th exchange is dainya (PD's count of 30) | strength of the two planets; BPHS has no such class (exchange appears only inside other yogas) |
+| PARIVARTANA-KHALA-PD6-* | the same, neither sign a dusthana, one sign the 3rd; PD VI.33 reading: conduct that goes astray at one time and is gentle at another, means that rise and fall | PD p59–61 (VI.32–34) | — | as above |
+| PARIVARTANA-MAHA-PD6-* | the same among the other houses (1, 2, 4, 5, 7, 9, 10, 11); PD VI.34 reading: gifts and authority from those in power, vehicles, possessions, children | PD p59–61 (VI.32–34) | the line names both planets, the two houses exchanged and every house each owns | dasha timing stays with the yoga procedure |
+| PARTNER-DIR-PD10 | PD X.12: the direction of the sign(s) owned by the strongest of the planets in the 7th, the 7th lord and Venus; signs to directions by PD I.9 (Aries/Leo/Sagittarius east, Taurus/Virgo/Capricorn south, Gemini/Libra/Aquarius west, the Cancer sign, Scorpio and Pisces north; the S/W/N order inferred from "commencing from the East") | PD p109 (X.12), p5 (I.9) | strength = sign dignity (exalted, moolatrikona, own sign, compound relation to the dispositor, debilitated); a planet owning two signs gives both directions; a tie prints "undetermined" | shadbala or other strength measures; nodes in the 7th (they own no sign); the book says "country", not home |
+
 Not included, with reason: **neechabhanga as one "cancelled" flag** (the sources list different clauses; each clause
 prints on its own line instead); **a separate "south-Indian 2nd-house" Kuja convention** (not located in the library as
 a named regional rule; the only 2nd-house list found is HJH2 p70, printed as KUJA-HJH2).

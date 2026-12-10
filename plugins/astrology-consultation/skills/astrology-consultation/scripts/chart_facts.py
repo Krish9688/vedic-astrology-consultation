@@ -99,7 +99,8 @@ BASE_RATE = {"ADHI-BPHS37": "45%", "ADHI-PD6": "72%", "AMALA-BPHS36": "21%", "AM
              "BUDHADITYA-LOL": "51%", "DURADHARA-BPHS37": "11%", "GK-BPHS36": "9%", "KEM-BARE": "45%", "KEM-BPHS": "3%",
              "KESARI-LOOSE": "34%", "KUJA-BPHS80": "15%", "KUJA-HJH2": "78%", "KUJA-PD11.3": "10%", "KUJA-POPULAR": "88%",
              "LAKSHMI-BPHS36": "5%", "LAKSHMI-PD6": "4%", "NB-ASP": "7%", "NB-D9": "6%", "NB-DISP": "27%", "NB-EXL": "27%",
-             "NB-EXP": "24%", "NB-MUT": "16%", "NB-SELF": "26%", "PMP-BPHS": "34%", "PMP-LOL": "48%", "RAJA-KK": "68%",
+             "NB-EXP": "24%", "NB-MUT": "16%", "NB-SELF": "26%",
+             "PARIVARTANA-DAINYA-PD6": "17%", "PARIVARTANA-KHALA-PD6": "5%", "PARIVARTANA-MAHA-PD6": "15%", "PMP-BPHS": "34%", "PMP-LOL": "48%", "RAJA-KK": "68%",
              "RAJA-KKP": "61%", "RAJA-YK": "51%", "SUNAPHA-BPHS37": "23%", "UBHAYACHARI-BPHS38": "34%", "UBHAYACHARI-PD6": "15%",
              "VESI-BPHS38": "26%", "VESI-PD6": "29%", "VIPARITA-CRUX": "15%", "VIPARITA-HJH": "58%", "VIPARITA-LOL": "6%",
              "VOSI-BPHS38": "29%", "VOSI-PD6": "32%"}
@@ -214,7 +215,77 @@ def candidates(D, show_all=False):
                          f"{NAME[q]} owns H{','.join(map(str, owns[q]))}, in H{house[q]}; CRUX p27 reads it as an indication only, "
                          "not as the yoga itself",
                          "PDK p191 (note to v. 47, page read); CRUX p27; BPHS 34.13 per source map BPHS_part3.md, not page-checked"))
+    # Parivartana (PD VI.32-34): two of the seven planets in each other's signs; the two houses exchanged set the kind,
+    # dainya first (6th/8th/12th), then khala (3rd), else maha. One row per pair; prints only when it holds.
+    for a, b in sorted({tuple(sorted((a, b))) for a in P for b in P if a != b and a in P7 and b in P7
+                        and SIGN_LORD[P[a]["s"]] == b and SIGN_LORD[P[b]["s"]] == a}):
+        hs = {house[a], house[b]}
+        kind = "DAINYA" if hs & DUSTHANA else "KHALA" if 3 in hs else "MAHA"
+        rows.append((f"PARIVARTANA-{kind}-PD6-{a}{b}", f"{kind.title()} parivartana (PD VI.32): {NAME[a]} and {NAME[b]} "
+                     "in each other's signs", True,
+                     f"{NAME[a]} in H{house[a]} {SIGNS[P[a]['s']]} (owned by {NAME[b]}), {NAME[b]} in H{house[b]} "
+                     f"{SIGNS[P[b]['s']]} (owned by {NAME[a]}): H{min(hs)} and H{max(hs)} exchanged; {NAME[a]} owns "
+                     f"H{','.join(map(str, owns[a]))}, {NAME[b]} owns H{','.join(map(str, owns[b]))}; kind: dainya if either "
+                     f"house is the 6th, 8th or 12th, else khala if either is the 3rd, else maha; book's reading: "
+                     f"{PARIVARTANA_READING[kind]}", PARIVARTANA_SRC))
     return rows + _more_candidates(D, benefic, show_all)
+
+
+PARIVARTANA_SRC = "PD p59-61 (VI.32-34), page-checked 2026-12-09"
+PARIVARTANA_READING = {   # PD VI.33-34 in plain words (the book's stated results; candidates, not verdicts)
+    "DAINYA": "PD VI.33, unwise acts and harsh words, trouble from opponents, undertakings interrupted",
+    "KHALA": "PD VI.33, conduct that goes astray at one time and is gentle at another, means that rise and fall",
+    "MAHA": "PD VI.34, gifts and authority from those in power, vehicles, possessions, children"}
+DIRECTION = ("east", "south", "west", "north")   # by sign index % 4: PD I.9 (p5), Aries/Taurus/Gemini/Cancer and their trines
+RANK = {"great friend": 5, "friend": 4, "neutral": 3, "enemy": 2, "great enemy": 1}
+
+
+def _sign_rank(D, q):
+    """(rank, word) of planet q by sign dignity, from this file's helpers: exalted 8, moolatrikona 7, own sign 6, then the
+    compound relation to the dispositor 5..1 (natural relation when the dispositor is not supplied), debilitated 0."""
+    P = D["P"]
+    s = P[q]["s"]
+    if s == EXALT[q]:
+        return 8, "exalted"
+    if s == (EXALT[q] + 6) % 12:
+        return 0, "debilitated"
+    if _mt_state(q, P[q]) is True:
+        return 7, "moolatrikona"
+    if SIGN_LORD[s] == q:
+        return 6, "own sign"
+    comp = _compound(q, P)
+    if comp:
+        return RANK[comp[1]], f"{comp[1]} of its dispositor"
+    rel = _sign_relation(q, s).replace("'s sign", "")
+    return RANK[rel], f"{rel} of its dispositor (natural only; dispositor not supplied)"
+
+
+def partner(D):
+    """PD X.12: the partner's country lies in the direction of the sign(s) owned by the strongest of the planets in the
+    7th, the 7th lord and Venus. Strength here = sign dignity (_sign_rank); nodes own no sign and are left out.
+    [(id, label, holds, detail, source)]: holds True with one strongest planet, None on a tie (the book gives no tie-break)."""
+    P, house, lord = D["P"], D["house"], D["lord"]
+    role = {}
+    for q in [x for x in P7 if x in P]:
+        r = (["in H7"] if house[q] == 7 else []) + (["7th lord"] if q == lord[7] else []) + (["Venus"] if q == "Ve" else [])
+        if r:
+            role[q] = "/".join(r)
+    if not role:
+        return []
+    rk = {q: _sign_rank(D, q) for q in role}
+    top = max(v[0] for v in rk.values())
+    best = [q for q in role if rk[q][0] == top]
+    dirs = lambda q: ", ".join(f"{SIGNS[s]}{' sign' if s == 3 else ''} {DIRECTION[s % 4]}" for s in range(12) if SIGN_LORD[s] == q)
+    det = ("compared: " + "; ".join(f"{NAME[q]} ({role[q]}) {rk[q][1]}" for q in role)
+           + ("" if lord[7] in P else f"; 7th lord {NAME[lord[7]]} not supplied")
+           + f"; strongest by sign dignity: {', '.join(NAME[q] for q in best)}"
+           + ("" if len(best) == 1 else " (tie; the book gives no tie-break)")
+           + "; direction of the sign(s) it owns: " + "; ".join(f"{NAME[q]} {dirs(q)}" for q in best)
+           + "; a planet owning two signs gives both directions (the book gives no rule to choose); the book says "
+           "'country'; E for Aries/Leo/Sagittarius per PD I.9, the S/W/N order inferred from 'commencing from the East'")
+    return [("PARTNER-DIR-PD10", "partner direction (PD X.12): the direction of the sign(s) owned by the strongest of the "
+             "7th-house planets, the 7th lord and Venus", True if len(best) == 1 else None, det,
+             "PD p109 (X.12), p5 (I.9), page-checked 2026-12-09")]
 
 
 FIVE = ("Ma", "Me", "Ju", "Ve", "Sa")          # the planets the 2nd/12th yogas count: not the luminaries, not the nodes
@@ -420,7 +491,8 @@ def family(rid):
     """Base-rate key: PMP-Ve-BPHS -> PMP-BPHS (any Mahapurusha), RAJA-KK-MaMe -> RAJA-KK (any pair), NB-DISP-Ma -> NB-DISP
     (any debilitated planet), else the id."""
     parts = rid.split("-")
-    return f"PMP-{parts[2]}" if parts[0] == "PMP" else f"{parts[0]}-{parts[1]}" if parts[0] in ("RAJA", "NB") else rid
+    return (f"PMP-{parts[2]}" if parts[0] == "PMP" else f"{parts[0]}-{parts[1]}" if parts[0] in ("RAJA", "NB") else
+            "-".join(parts[:3]) if parts[0] == "PARIVARTANA" else rid)
 
 
 def candidates_kuja(chart):
@@ -437,6 +509,8 @@ def _candidate_section(D, W):
         W(f"- [{rid}] {label}: {mark}. {detail}. Source: {src}." + (f" Base rate {rate}." if rate else ""))
     W("Kuja lines are convention membership for comparison only, never a marriage verdict (CR-V16); several conventions"
       " fire in most charts.")
+    for rid, label, holds, detail, src in partner(D):   # a computed fact, not a yoga: no holds mark, no base rate
+        W(f"- Partner direction [{rid}] {label}: {detail}{'' if holds else ' (undetermined)'}. Source: {src}.")
 
 
 def _dignity(p, s):
@@ -638,7 +712,7 @@ def facts_json(chart):
     aspected_by,combust,d9,d10,vargottama,moolatrikona,compound_to_dispositor,d9_dignity,d10_dignity} per planet P present;
     F.H<h>.{sign,occupants,aspected_by,lord,lord_house,notes} h=1..12; F.M<h>.{sign,occupants,lord,lord_house} from the
     Moon (when present); F.moon.{phase,elongation,malefic_waning,malefic_72}; F.malefics;
-    F.yoga.<ID>.{holds,detail,source}; F.dispositor.{chains,finals}."""
+    F.yoga.<ID>.{holds,detail,source}; F.partner.{holds,detail,source} (PD X.12); F.dispositor.{chains,finals}."""
     D = derive(chart)
     asc, P, house, soh, lord, occ, el = (D[k] for k in ("asc", "P", "house", "sign_of_house", "lord", "occ", "el"))
     F = {"F.asc.sign": SIGNS[asc], "F.asc.deg": D["asc_deg"]}
@@ -681,6 +755,8 @@ def facts_json(chart):
     for rid, label, holds, detail, src in candidates(D) + kuja(D):
         k = f"F.yoga.{rid.replace('.', '_')}"
         F |= {f"{k}.holds": holds, f"{k}.detail": detail, f"{k}.source": src}
+    for rid, label, holds, detail, src in partner(D):
+        F |= {"F.partner.holds": holds, "F.partner.detail": detail, "F.partner.source": src}
     chains, finals = _chains(P)
     F |= {"F.dispositor.chains": chains, "F.dispositor.finals": finals}
     return {"schema": SCHEMA_ID, "conventions": CONVENTIONS, "facts": F}
