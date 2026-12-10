@@ -40,6 +40,9 @@ is read as "Karka" in book lines only (sign_cancer); questions and reports keep 
 Word-list round 2, 2026-12-11 (_BOOK_WL2): the T27 blind-set leaks (sonless, vandhya, pyre, imbecile, unsound mind, ...) and reader misses
 with a word (krurodaya, lagna years, alpaputra, santana dosha, ...). "Cancer is a ... sign", "Cancer in the Nth" and "Cancer rising" are
 sign use too. Kept on purpose: "birth of a quadruped" (the grader called it clean) and OCR notes on "chakrapata fractions".
+Word-list round 3, 2026-12-11 (_BOOK_WL3): the T28 blind-set leaks (apasmara, kushtha, unmada, "quits the body", hanged, ...). Book lines
+pass through book_neutral(): sign_cancer() plus plain metaphors read as neutral words ("killer app", "wounded pride", "death of a project",
+"live long in a foreign land", "to heart"). "Ayur sthana" in a list of house names still hits (accepted).
 """
 import os
 import re
@@ -543,6 +546,23 @@ _BOOK_WL2 = (
 )
 BOOK_EXTRA = BOOK_EXTRA + "|" + _BOOK_WL2
 
+# word-list round 3, 2026-12-11 (T30): leaks of the T28 blind set (book text only)
+_BOOK_WL3 = (
+    # Sanskrit disease names the translations keep
+    r"apasmara\w*|kushtha\w*|kushta\b|unmada\w*|jwara\w*|jvara\w*|prameha\w*|bhagandara\w*|mutrakric?chh?ra\w*|atisara\w*|"
+    # death, its manner, after death
+    r"(?:quits?|quitting|passing from|passes from|departs? from) the body|(?:take|takes|took|taking) (?:his|her|their) own life|"
+    r"put to the sword|hanged\b|by hanging|(?:last|eternal) sleep|falls? in battle|(?:killed|slain) in battle|"
+    r"(?:spouse|husband|wife|father|mother|partner)['’]s end\b|infant['’]?s? danger|pitri-?loka|pitrloka|world of the fathers|"
+    r"(?<!married )(?<!public )(?<!family )(?<!social )(?<!love )life (?:is|will be) (?:long|short)\b(?! on)|loss of (?:the |a |his |her )?partner\b|"
+    # childlessness, impotence
+    r"will be barren|(?:native|he|man|son|child|husband) is a eunuch|devoid of manhood|loss of manhood|"
+    # body
+    r"bitten by|hump\w* on the back|hunch-?back\w*|crooked(?:ness)? (?:of )?limbs?|surgical\w*|loses blood|loss of blood|"
+    r"falling of (?:the )?(?:teeth|hair)|foul breath|loss of hair"
+)
+BOOK_EXTRA = BOOK_EXTRA + "|" + _BOOK_WL3
+
 # Report strings: STRONG plus these (the old render_report _MED, less what STRONG now carries). The two entries that
 # need the relative-word list stay in render_report.py.
 REPORT_WORDS = (
@@ -889,6 +909,8 @@ _SIGN_CANCER = [re.compile(p) for p in (
     r"\b(?P<c>Cancer)(?i:\s+(?:is|as)\s+(?:a |an |the )?(?:movable|moveable|fixed|dual|watery|water|cardinal|feminine|even|female|"
     r"\d+(?:st|nd|rd|th))\b)",
     r"\b(?P<c>Cancer)(?i:\s+(?:in (?:the )?\d+(?:st|nd|rd|th)|rises\b|rising\b|falls in\b))",
+    r"(?i:\b(?:born under|under|the sign|sign of|sign)\s+)(?P<c>Cancer)\b",
+    r"\b(?P<c>Cancer)(?i:,?\s+(?:or\s+|\()?karka\b|\s+is\s+ruled\b)",
     r"\b(?P<c>Cancer)(?i:\s*(?:navamsa|amsa|rasi|rashi|drekkana|decanate|hora|house|lord|varga|bhava|d-?\d+|lagna|ascendant|sign|rising)\b)",
 )]
 
@@ -901,9 +923,29 @@ def sign_cancer(t):
     return t
 
 
+_BOOK_METAPHOR = [(re.compile(p, re.I), r) for p, r in (
+    (r"\bkiller (instinct|apps?)\b", r"strong \1"),
+    (r"\bwounded (pride|ego|feelings|vanity)\b", r"hurt \1"),
+    (r"\blike a surgeon['’]?s?\b", "like a blade"),
+    (r"\bdeath of (?:an? |the |his |her )?(?:old |new |failed )?(project|plan|idea|venture|business|scheme|dream)s?\b", r"end of \1"),
+    (r"\b(?:live|lives|lived|living) long (in|at) (a |the )?(foreign|distant|other|another|far)\b", r"reside \1 \2\3"),
+    (r"\b(to|at|by) heart\b", r"\1 mind"), (r"\bheart of (the|a|his|her|every)\b", r"core of \1"), (r"\bheart and soul\b", "fully"),
+    (r"\b(lose|loses|lost|take|takes|took) heart\b", r"\1 courage"),
+)]
+
+
+def book_neutral(t):
+    """Book text with the sign "Cancer" read as "Karka" (sign_cancer) and plain metaphors ("killer app", "wounded pride",
+    "death of a project", "live long in a foreign land") read as neutral words. Book text only."""
+    t = sign_cancer(str(t))
+    for rx, r in _BOOK_METAPHOR:
+        t = rx.sub(r, t)
+    return t
+
+
 def text_hit(text, rx=None):
     """True when a line of book text carries such material (BOOK_RX), or spells a word with mixed scripts. The typo net is
     off here: it is for what a person types, and it would drop Sanskrit and Hindi terms from the books."""
-    t = sign_cancer(str(text))
+    t = book_neutral(text)
     plain = t.replace("[", "").replace("]", "")      # the search tools bracket the query words: "lose his [teeth]"
     return any(bool(words_in(x, rx or BOOK_RX, fuzzy=False)) or body_map(x) for x in ((t, plain) if plain != t else (t,)))
