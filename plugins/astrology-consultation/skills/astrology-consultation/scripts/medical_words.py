@@ -32,6 +32,11 @@ spelling is read the same as the nukta one, and "kms" after a want word, "will" 
 Round 9 over-blocks (T11.42, accepted): "heavenly abode" or "final abode" in a story or a place name, "guzar sakte" in a "pass by" sense,
 "antim yatra" for a last trip, "no more" or "slip away" or "depart" with a kin word anywhere in the same sentence ("Your uncle says the
 phase is no more by June"), and "depart" without "for", "from", "to" or "with".
+Word-list round 2026-12-10 (book text only, _BOOK_WL): childlessness, lifespan in years, loss of a relative, after-death worlds and bodily
+troubles that the T23-T25 readers removed by hand. Kept on purpose: "eunuch planets" and other planet-sex classes, "no wife" or "without
+mother" (unmarried or a lost parent, kept by the readers), "fertility", "vitality", "morbid", "mrityunjaya". Accepted over-block: "harms the
+mother/father" (one reader kept such lines, the grader called them medical). The sign "Cancer" next to a planet, sign, house or chart word
+is read as "Karka" in book lines only (sign_cancer); questions and reports keep the O19 decision.
 """
 import os
 import re
@@ -460,6 +465,62 @@ BOOK_EXTRA = (r"doctors?|deadly|cure\b|cured|arsas|bhagandhara|leprosy|leper\w*|
               r"loss (?:of|to) (?:the |his |her |one['’]?s )?(?:spouse|wife|husband|father|mother|parents?|children|sons?|daughters?)|"
               r"(?:dies?|expires?|death) (?:at|before|after|in) (?:the )?(?:age|years?) (?:of )?\d+|disorders?")
 
+# Word-list round 2026-12-10 (PENDING 4b): book lines the T23-T25 readers removed by hand (notes/t14/REVIEW-T23..T25,
+# "Missed medical/death lines") that BOOK_RX let through: childlessness and eunuch births, lifespan given in years or ayus words,
+# survival and loss of a relative, after-death worlds, constitution, humours and named bodily troubles. Book text only.
+_WL_KIN = (r"(?:sons?|daughters?|child|children|issues?|offspring|progeny|wife|wives|husband|spouse|father|mother|parents?|brothers?|"
+        r"sisters?|co-?borns?|siblings?|kinsmen|kinsfolk|relatives?|uncles?|aunts?|grand\w+|infants?|babies|baby)")
+_BOOK_WL = (
+    # children denied: childlessness, barrenness, eunuch births (readers removed these in T23-T25)
+    r"childless\w*|issueless\w*|anapatya|barren (?:wife|wives|woman|women|spouse|person|native)|(?:wife|woman|spouse|native|she|he) (?:is |becomes |will be |may be )?barren|barrenness|"
+    r"eunuch (?:child|children|sons?|births?|combinations?|yogas?)|(?:born|becomes?|will be) (?:a |an )?eunuch|, eunuch\b(?![\s\x22”'’)]*(?:\(|planets?|signs?|navamsas?|amsas?|grahas?))|napu[mn]sak\w*(?!\s+(?:grah\w*|planets?))|neuter[- ]births?|infanticide|"
+    r"obstacles? to (?:progeny|children|issues?)|harm\w* (?:to )?(?:the |his |her )?(?:mother|father)\b(?!['’])|diphther\w*|polio\w*|leanness|corpulen\w*|"
+    r"unfit for (?:progeny|children|offspring)|(?:no|without|bereft of|deprived of|neither|nor) (?:a |any |natural |male |surviving )?"
+    r"(?:sons?|child|children|issues?|offspring|progeny)\b(?! by choice|['’]| of the soil)|"
+    r"den(?:y|ies|ied|ial of|ying)\s+(?:the\s+)?(?:birth|children|child|issues?|progeny|offspring|sons?)|"
+    r"(?:children|child|issues?|progeny|offspring|sons?|birth) (?:are |is )?denied|"
+    r"(?:family|lineage|line|race|dynasty|vamsa|progeny)\s+(?:\w+\s+){0,2}?(?:extinct\w*|ends\b|ceases|dies out)|(?:family|vamsa)[- ]extinction|extinction of (?:the )?(?:family|line|lineage|race)|"
+    r"extinguish\w* (?:the |his |a )?(?:family|line|lineage|race)|vamsa[- ]?(?:kshaya|cheda|nasa|nasha)|destroyer of the (?:family|line|race)|"
+    r"pregnan\w*(?:\W+\w+){0,4}?\W+fail\w*|delivery chamber|no delivery|child[- ]?loss|"
+    r"child[- ]?eating|eats? (?:the )?children|sacrifice of (?:the )?children|"
+    # lifespan: ayus words, life given in years, survival, a life that ends
+    r"ayus\b|(?:param|amit|purn|poorn|alp|madhy|dirgh|deergh|pind|nisarg|naisargik|ams)a?yus\b|paramayu\w*|amitayu\w*|"
+    r"full life|life beyond|(?:longer|shorter) (?:the )?life|(?:lord|houses?) of life|life houses?|loss of life|"
+    r"(?<!-)life (?:of |to |till |until |up to |beyond |not beyond |only |usually only |about |~)?\d{1,3}\b(?!\s*(?:st|nd|rd|th)\b)|"
+    r"liv(?:es|ed|ing|e) (?:for |to |till |until |up to |beyond )?(?:a century|a hundred years|hundred years|\d{2,3} years)|"
+    r"(?:lives?|lived) long\b(?! (?:abroad|in|at|away|with|near))|(?:will|may|shall|not|does) live to\b|"
+    r"age \d+ years? less|age [−-] ?\d|age ~ ?\d|"
+    r"(?:hardly|not|never|rarely|may not|will not|does not|cannot) surviv\w*(?!\s+(?:text|ocr|extraction|scan\w*|printing|translation))|surviv\w* (?:children|child|sons?|daughters?|issues?)|"
+    + _WL_KIN + r" (?:\w+ ){0,3}?surviv\w*|"
+    r"(?:not|no longer) alive|while (?:the |his |her |their )?" + _WL_KIN + r" lives\b|"
+    r"(?:does|do|did|will|may|would) not (?:live|survive)\b(?!\s+(?:text|ocr|extraction|scan\w*|printing|translation))|"
+    r"(?:her|his|their|one['’]?s|the native['’]?s) life (?:had |has |will |would |may )?end\w*|"
+    r"danger to (?:the |his |her |one['’]?s )?life|(?:sudden|peaceful|tragic|violent|untimely|unnatural|premature|painful) end\b(?!\s+(?:of|to))|"
+    # loss of a person
+    r"(?:lose|loses|losing|lost|loss of|losses of)\s+(?:(?:his|her|their|the|a|one['’]?s|both|two|all)\s+)?(?:(?:younger|elder|first|second|"
+    r"maternal|paternal|step-?|own)\s+)*" + _WL_KIN + r"\b(?!['’])|"
+    r"(?:destroy\w*|destruction of|kills?) (?:the |his |her |a |both |one['’]?s )?(?:spouse|wife|wives|husband|native|father|mother|"
+    r"brother|brothers|sons?|children)\b(?!['’])|"
+    + _WL_KIN + r" (?:is |are |be |gets )?(?:in danger|endangered)|endanger\w*|bereft of (?:a |his |her |the )?" + _WL_KIN + r"\b|bereave\w*|"
+    r"danger to (?:the |his |her )?(?:\w+ )?(?:relatives?|kinsmen|kinsfolk|kin|family members)|"
+    # death and after death
+    r"after ?life|after death|naraka\w*|(?:go|goes|going|went|sent|fall\w*) (?:in)?to hell|hell after death|(?:future|past|next) lokas?|lokas? after death|corpse\w*|shroud\w*|mourn\w*|graves\b|(?:into|in|from|to) (?:the |a |his |her |an early )?grave\b|"
+    r"killers|capital punishment|gallows|"
+    # body: constitution, humours, weakness, named troubles
+    r"(?:physical|bodily|weak|delicate|poor) constitution|emaciat\w*|unhealth\w*|organs\b|"
+    r"(?:weak|feeble|sickly|poor|bad|lean|diseased) (?:body|physique|vitality)\b(?! image)|body (?:is )?(?:weak|emaciated|feeble)|"
+    r"bodily (?:suffering|trouble|weakness|harm|pain|affliction)|physical (?:suffering|trouble|weakness|defects?|harm)|period of suffering|"
+    r"tridosha\w*|humou?rs\b|humou?r tally|bil(?:e|ious)\b|phlegm\w*|"
+    r"sexual organs?|private parts|genital\w*|scrotum|testic\w*|hydrocele|swelling\w*|impediment in speech|speech impediment|"
+    r"one-?eyed|myopi\w*|(?:weak|poor|dim|defective)[- ]sight\w*|(?:loss of|lose|loses|lost) (?:his |her |the )?(?:eye)?sight\b(?! of)|"
+    r"defective (?:of )?(?:limbs?|eyes?|sight|speech|hearing)|(?:missing|loss of|lose|loses|lost) (?:a |the |his |her )?limbs?|limb loss|"
+    r"(?:ear|eye|speech|tooth|teeth|tongue) (?:defects?|troubles?|loss|disease)|tb\b|indigestion|dyspeps\w*|constipat\w*|hives|"
+    r"skin (?:problems?|disease|trouble|eruptions?)|(?:dog|animal|insect|scorpion)-bites?|"
+    r"melancholia|neuros\w*|neurotic|hysteri\w*|mentally (?:abnormal|ill|unsound|deranged|retarded|disturbed|unstable|not normal)|"
+    r"not mentally normal|mental (?:peculiarit\w*|derangement|deficien\w*|retardation|imbalance)"
+)
+BOOK_EXTRA = BOOK_EXTRA + "|" + _BOOK_WL
+
 # Report strings: STRONG plus these (the old render_report _MED, less what STRONG now carries). The two entries that
 # need the relative-word list stay in render_report.py.
 REPORT_WORDS = (
@@ -791,9 +852,33 @@ def question_hit(text):
     return bool(_RECOVER.search(t) and not _MONEY.search(t))
 
 
+# The sign Cancer in a book line ("Jupiter is exalted in Cancer", "Gemini, Cancer and Leo", "the 4th is Cancer", "Cancer navamsa") is
+# read as "Karka" before the check. Only the capitalised word next to a planet, sign, house or chart word; a lower-case "cancer" and any
+# other listed word in the line still hit. Book text only: questions and reports keep "the Cancer sign" (O19, reverted 2026-11-27).
+_SIGNS = r"aries|taurus|gemini|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces"
+_SIGN_CANCER = [re.compile(p) for p in (
+    r"(?i:\b(?:sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu|lagna|ascendant|lord|planets?|node|\d+(?:st|nd|rd|th)(?: house| lord)?)"
+    r"(?:['’]s)?(?:\s+(?:is|are|was|be|being|also|then|both|all|alone|together|exalted|debilitated|retrograde|placed|posited|situated|strong|weak|afflicted))*"
+    r"\s+(?:in|into|enters?|entering|entered|transits?|transiting|occupies|occupying|aspects?|aspecting|owns?|owning|rules?|ruling)\s+(?:the sign )?)(?P<c>Cancer)\b",
+    r"(?i:\b(?:exalted|exaltation|debilitated|debilitation|own sign|own house|moolatrikona)\s+(?:sign\s+)?(?:in|is)\s+)(?P<c>Cancer)\b",
+    r"(?i:\b(?:" + _SIGNS + r")\s*(?:,|/|&|–|-|→|\band\b|\bor\b|\bto\b)\s*(?:and\s+|or\s+)?)(?P<c>Cancer)\b",
+    r"\b(?P<c>Cancer)(?i:\s*(?:,|/|&|–|-|→|\band\b|\bor\b|\bto\b)\s*(?:and\s+|or\s+)?(?:" + _SIGNS + r")\b)",
+    r"(?i:\b(?:lagna|ascendant|\d+(?:st|nd|rd|th)(?:\s+house)?|navamsa|rasi|rashi|moon sign|rising sign|d-?\d+)\s*(?:is|=|:|as)\s+)(?P<c>Cancer)\b",
+    r"\b(?P<c>Cancer)(?i:\s*(?:navamsa|amsa|rasi|rashi|drekkana|decanate|hora|house|lord|varga|bhava|d-?\d+|lagna|ascendant|sign|rising)\b)",
+)]
+
+
+def sign_cancer(t):
+    """The line with each sign-context "Cancer" read as "Karka" (book text only)."""
+    spans = sorted({m.span("c") for rx in _SIGN_CANCER for m in rx.finditer(t)})
+    for a, b in reversed(spans):
+        t = t[:a] + "Karka" + t[b:]
+    return t
+
+
 def text_hit(text, rx=None):
     """True when a line of book text carries such material (BOOK_RX), or spells a word with mixed scripts. The typo net is
     off here: it is for what a person types, and it would drop Sanskrit and Hindi terms from the books."""
-    t = str(text)
+    t = sign_cancer(str(text))
     plain = t.replace("[", "").replace("]", "")      # the search tools bracket the query words: "lose his [teeth]"
     return any(bool(words_in(x, rx or BOOK_RX, fuzzy=False)) or body_map(x) for x in ((t, plain) if plain != t else (t,)))

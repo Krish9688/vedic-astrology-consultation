@@ -66,6 +66,7 @@ periods break raja yogas [HJH2 p364]. Lal Kitab's "deceitful 10th" says the same
 - Benefic in the 11th → honest gains; malefic → unscrupulous gains [HJH2 p372]. Say "more questionable sources" only
   with caution; never accuse.
 - Higher income can coincide with higher expense; describe both.
+- Read the PARIVARTANA-* rows in the chart facts (exchanges for §5 and §5a).
 
 ## 5a. Unearned and sudden gains
 
