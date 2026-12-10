@@ -744,6 +744,49 @@ def birth_time_sensitivity(b: BirthInput, o: Options = DEFAULTS, span_min: int =
     return _with_meta(_compute(b, o, extras=False), g | {"table_markdown": sensitivity.render(g)})
 
 
+# shortcut: hourly samples miss a sign change that reverses within the hour (a station almost on a boundary); the Moon and
+# the mean node cannot reverse, so only a slow planet at a station could, and that is rare enough to accept.
+TRIAL_TIMES = [f"{h:02d}:00" for h in range(24)] + ["23:59:59"]
+
+
+@_calc
+def time_unknown_chart(data: dict, o: Options = DEFAULTS) -> dict:
+    """Unknown birth time (references/inputs.md procedure): the chart at every hour of the birth day and at its last second.
+    A body's sign or nakshatra is given only when every run agrees; otherwise the changes and the hours they fall between.
+    The ascendant, houses, house lords, vargas and dasha dates depend on the time and are Unknown. On a clock-change day
+    a local time that does not exist is skipped and one that occurs twice is run both times."""
+    data = {k: v for k, v in data.items() if k not in ("time", "fold")}
+    runs, skipped, repeated = [], [], []
+    for t in TRIAL_TIMES:
+        try:
+            runs.append((t, _compute(BirthInput(**data, time=t), o, extras=False)))
+        except ValueError as e:
+            if "occurs twice" in str(e):
+                repeated.append(t)
+                runs += [(t, _compute(BirthInput(**data, time=t, fold=f), o, extras=False)) for f in (0, 1)]
+            elif "does not exist" in str(e):
+                skipped.append(t)
+            else:
+                raise
+
+    def track(p, key):
+        vals = [(t, c["bodies"][p][key]) for t, c in runs]
+        changes = [{"from": a, "to": b, "between": [ta, tb]} for (ta, a), (tb, b) in zip(vals, vals[1:]) if a != b]
+        return (None if changes else vals[0][1]), changes
+
+    bodies = {}
+    for p in runs[0][1]["bodies"]:
+        if p != "Asc":
+            (s, sc), (n, nc) = track(p, "sign"), track(p, "nakshatra")
+            bodies[p] = {"sign": s, "sign_changes": sc, "nakshatra": n, "nakshatra_changes": nc}
+    meta = dict(runs[0][1]["meta"]) | {"birth_local": f"{runs[0][1]['meta'].get('birth_local', '')[:10]} (time unknown)",
+                                      "utc_offset": sorted({c["meta"].get("utc_offset") for _, c in runs}, key=str)}
+    return {"time_unknown": True, "trial_times": TRIAL_TIMES, "skipped_times": skipped, "repeated_times": repeated,
+            "bodies": bodies, "unknown": ["ascendant", "houses", "house lords", "vargas", "dasha dates"],
+            "note": "Birth time unknown: only what holds for the whole birth day is given. A birth record would add the "
+                    "ascendant, houses and dasha dates.", "meta": meta}
+
+
 def _run_skill_script(name, *args):
     s = config.load()
     if not s.skill_dir:
