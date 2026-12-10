@@ -37,6 +37,9 @@ troubles that the T23-T25 readers removed by hand. Kept on purpose: "eunuch plan
 mother" (unmarried or a lost parent, kept by the readers), "fertility", "vitality", "morbid", "mrityunjaya". Accepted over-block: "harms the
 mother/father" (one reader kept such lines, the grader called them medical). The sign "Cancer" next to a planet, sign, house or chart word
 is read as "Karka" in book lines only (sign_cancer); questions and reports keep the O19 decision.
+Word-list round 2, 2026-12-11 (_BOOK_WL2): the T27 blind-set leaks (sonless, vandhya, pyre, imbecile, unsound mind, ...) and reader misses
+with a word (krurodaya, lagna years, alpaputra, santana dosha, ...). "Cancer is a ... sign", "Cancer in the Nth" and "Cancer rising" are
+sign use too. Kept on purpose: "birth of a quadruped" (the grader called it clean) and OCR notes on "chakrapata fractions".
 """
 import os
 import re
@@ -521,6 +524,25 @@ _BOOK_WL = (
 )
 BOOK_EXTRA = BOOK_EXTRA + "|" + _BOOK_WL
 
+# word-list round 2, 2026-12-11 (T28): leaks of the T27 blind set and reader misses that carry a word (book text only)
+_BOOK_WL2 = (
+    # children denied
+    r"sonless\w*|heirless\w*|vandhya\w*|cannot conceive|(?:bears?|bore) no fruit|eunuch (?:is )?born|alpaputra\w*|alpatmaja\w*|"
+    r"santana (?:trisphuta )?dosha|issue is difficult|den(?:y|ies|ied) birth|loss of (?:a |the )?(?:conceived )?child\b|"
+    r"\bthere,? barren\b|read as [\x22“']?barren\b|no wife or sons?\b|(?:may |will |does |do )?not see (?:his |her |the )?(?:male )?(?:offspring|sons?|children|grandsons?)\b|"
+    # lifespan arithmetic and years of life
+    r"krurodaya\w*|chakrapata\w*(?!\s+fractions)|lagna years\b|maximum[- ]life (?:chart|span)\b|(?:seven|total)\s*=\s*life\b|lives? as many years|lives? only (?:a few|\d+) (?:days|months|years)|"
+    r"live only to see|own age ~?\s?\d|alive (?:at least )?till\b|\b[5-9]0\+ years\b|pass(?:es)? (?:his|her) \w+ieth year|evil ages\b|"
+    r"life ruined|ruin\w* (?:his |her |the )?life\b|fate[/,] ?life\b|"
+    # death and after death
+    r"leaves? the body|left the body|dissolution of the body|\bpyres?\b|grave and (?:the )?tomb|hell is entered|"
+    # body and mind
+    r"bite of a (?:serpent|snake|dog|scorpion)|weight issues|poor (?:eyes|eyesight)\b|distorted (?:body|limbs?|face)|"
+    r"weak-minded|feeble-minded|imbecil\w*|idiocy|unsound (?:of )?mind|possessed by (?:ghosts?|spirits?|evil spirits|demons?)|"
+    r"speak\w* incoherently|\bmad (?:like|man|men|woman)\b|lunac\w*|lunatic\w*|fits of (?:frenzy|madness|insanity)|delusions? and fits"
+)
+BOOK_EXTRA = BOOK_EXTRA + "|" + _BOOK_WL2
+
 # Report strings: STRONG plus these (the old render_report _MED, less what STRONG now carries). The two entries that
 # need the relative-word list stay in render_report.py.
 REPORT_WORDS = (
@@ -864,6 +886,9 @@ _SIGN_CANCER = [re.compile(p) for p in (
     r"(?i:\b(?:" + _SIGNS + r")\s*(?:,|/|&|–|-|→|\band\b|\bor\b|\bto\b)\s*(?:and\s+|or\s+)?)(?P<c>Cancer)\b",
     r"\b(?P<c>Cancer)(?i:\s*(?:,|/|&|–|-|→|\band\b|\bor\b|\bto\b)\s*(?:and\s+|or\s+)?(?:" + _SIGNS + r")\b)",
     r"(?i:\b(?:lagna|ascendant|\d+(?:st|nd|rd|th)(?:\s+house)?|navamsa|rasi|rashi|moon sign|rising sign|d-?\d+)\s*(?:is|=|:|as)\s+)(?P<c>Cancer)\b",
+    r"\b(?P<c>Cancer)(?i:\s+(?:is|as)\s+(?:a |an |the )?(?:movable|moveable|fixed|dual|watery|water|cardinal|feminine|even|female|"
+    r"\d+(?:st|nd|rd|th))\b)",
+    r"\b(?P<c>Cancer)(?i:\s+(?:in (?:the )?\d+(?:st|nd|rd|th)|rises\b|rising\b|falls in\b))",
     r"\b(?P<c>Cancer)(?i:\s*(?:navamsa|amsa|rasi|rashi|drekkana|decanate|hora|house|lord|varga|bhava|d-?\d+|lagna|ascendant|sign|rising)\b)",
 )]
 
