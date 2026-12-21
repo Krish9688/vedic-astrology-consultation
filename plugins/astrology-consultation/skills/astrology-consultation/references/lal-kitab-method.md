@@ -98,8 +98,9 @@ whether its "roots" — its pakka houses — hold enemies), then the pair/sequen
    [LK1952 p563–566, part C]. Conduct switches results (drink, lies, taking charity, broken promises).
 7. **Family layer**: rin (ancestral debt) signatures from the natal chart only [KB B12; LK1952 p150]; scapegoat chains
    (Saturn → Venus, Mars → Ketu …) [B7 p48–50]. Present as traditional family-karma symbolism, never as blame or a curse.
-   No debt is named: the p150 gate (houses 2-5-9-12) does not say all or any, and "the planet itself malefic" is judged
-   across the family's charts [LK1952 p144]; LK1952 gives the Sun-in-5 enemy two ways (p146 "paapi Ketu", p150 "paapi
+   No debt is named: "the planet itself malefic" is judged across the family's charts [LK1952 p144]. The gate (houses 2-5-9-12) is read as
+   any one of them afflicted [CR-L04; Shrimali p165; LK1952 p150 says neither all nor any]; when it is not met, say no rin
+   shows on this test, whatever signatures are listed. It is met in about 3 of 4 random placements (2026-12-21), so "met" is weak evidence; LK1952 gives the Sun-in-5 enemy two ways (p146 "paapi Ketu", p150 "paapi
    grah"), both shown. The clash line (takraav, N with N+7) is a relation, never a "sudden blow" prediction; the clash
    on house 9 is helpful [LK1952 p132–133; KB B6].
 8. **Fixed vs changeable**: LK1952 splits planets into *grah-phal* (fixed, "the king") and *rashi-phal* (doubtful,
