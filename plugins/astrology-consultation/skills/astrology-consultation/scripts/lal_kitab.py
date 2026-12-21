@@ -271,10 +271,37 @@ def remedy_precheck_line(lk, ALL, NAME):
             " Safety class: donations and prohibitions are ⚠️ caution; fasting 40–43 is ❓ ambiguous (remedy-safety.md section 2).")
 
 
+def rin_gate(lk_occ):
+    """Houses 2, 5, 9, 12 afflicted for the rin gate: an enemy of Jupiter's house (LK1952 p146 row 1) or two enemies together
+    (LK1952 p144), or Saturn in 2 with Jupiter in 1, 4, 7, 8, 10 or 11 (LK1952 p149, image-checked). One such house is enough: Shrimali verse p165 prints "koi" (any); LK1952 p150 says neither all nor any."""
+    out = []
+    for h in (2, 5, 9, 12):
+        occ = lk_occ[h]
+        sa2 = h == 2 and any("Ju" in lk_occ[k] for k in (1, 4, 7, 8, 10, 11))
+        bad = [q for q in occ if q in RIN_LK1952[0][3] or (q == "Sa" and sa2)
+               or any(q in LK_ENEMY[p] or p in LK_ENEMY[q] for p in occ if p != q)]
+        if bad:
+            out.append(f"H{h} {'+'.join(bad)}")
+    return out
+
+
+def rin_jupiter_second(lk):
+    """Pitri rin rows that depend on Jupiter's own house and are not in the enemy tables: LK1952 p149 ("second condition",
+    image-checked 2026-12-21) and Shrimali p167-168 ("in centre" read as kendra 1/4/7/10, "respectively" as Mercury 3
+    with Venus 6: working readings). Venus 5, Mercury 9 and Rahu 12 are already table rows."""
+    ju, sa = lk.get("Ju"), lk.get("Sa")
+    a = [f"{q} in {lk[q]}" for q in ("Me", "Ve", "Sa") if lk.get(q) in (3, 6) or (q == "Sa" and sa == 2)]
+    b = [f"Sa in {sa}"] if sa in (2, 3, 6) else []
+    if (lk.get("Me"), lk.get("Ve")) == (3, 6):
+        b.append("Me in 3 and Ve in 6")
+    return (f"pitri, second condition p149 (Jupiter in {ju}: {', '.join(a)})" if a and ju in (1, 4, 7, 8, 10, 11) else "",
+            f"pitri, text p167–168 (Jupiter in {ju}: {', '.join(b)})" if b and ju in (1, 4, 7, 10) else "")
+
+
 def rin_line(lk, lk_occ, ALL, NAME):
     """R2 section 2: signature flags only, both editions shown separately; names no debt, prints no remedy."""
-    def hits(table):
-        out = []
+    def hits(table, second):
+        out = [second] if second else []
         for debt, hurt, houses, foes, note in table:
             got = [q for q in ALL if q in foes and q != hurt and lk.get(q) in houses]
             if got and (note != "ALL" or len(got) == len(foes)):
@@ -283,12 +310,15 @@ def rin_line(lk, lk_occ, ALL, NAME):
     ml = [f"{p} 9 + Me {lk['Me']}" for p, hs in MERC_LK1952.items() if lk.get(p) == 9 and lk.get("Me") in hs]
     mk = [f"Me {lk['Me']} + {p} 9" for hs, p in MERC_KB if lk.get("Me") in hs and lk.get(p) == 9]
     gate = ", ".join(f"H{h} {'+'.join(lk_occ[h]) or '—'}" for h in (2, 5, 9, 12))
-    return ("  Rin (debt) signatures — natal chart only (LK1952 p150); editions shown separately; no debt is named (gate not"
-            " evaluated: LK1952 p150 names houses 2-5-9-12 as a group but not whether all or any must be afflicted; 'planet"
-            " itself malefic' is judged across the family's charts (p144)): "
-            f"LK1952 p146–150: {hits(RIN_LK1952)} | KB B12 (Shrimali p164–174): {hits(RIN_KB)} | "
+    met, (sec_lk, sec_kb) = rin_gate(lk_occ), rin_jupiter_second(lk)
+    return ("  Rin (debt) signatures — natal chart only (LK1952 p150); editions shown separately; no debt is named ('planet"
+            " itself malefic' is judged across the family's charts, p144): "
+            f"LK1952 p146–150: {hits(RIN_LK1952, sec_lk)} | KB B12 (Shrimali p164–174): {hits(RIN_KB, sec_kb)} | "
             f"Mercury in the root: LK1952 p149: {', '.join(ml) or 'none'}; KB B12: {', '.join(mk) or 'none'} | "
             f"Gate facts (LK1952 p150; Shrimali verse p165 '5, 12, 2, 9 koi mand'): {gate}. "
+            "Gate, read as any one of 2-5-9-12 afflicted (CR-L04, working reading): "
+            + (f"met by {', '.join(met)}. " if met else "not met on this test (Venus, Mercury or Rahu there, Saturn in 2 by "
+               "p149, or two enemies together); LK1952 p150 allows no rin unless these houses are afflicted. ") +
             "Remedies are not printed (remedy-safety.md).")
 
 

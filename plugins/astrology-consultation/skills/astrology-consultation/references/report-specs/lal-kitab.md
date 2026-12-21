@@ -20,7 +20,7 @@ starts with `lk-` (REPORT-STANDARD §7). No timeline rows: no dasha is used, and
 |---|---|---|
 | `lk-chart` | the Lal Kitab chart: each planet's house (house N = Kalpurush sign N, signs dropped), empty houses, the sleeping houses and their awakeners, the clash (takraav) pairs; which edition says what where they differ | the Lal Kitab block of `prepare_consultation` (`chart_facts.py` with `scripts/lal_kitab.py`: house map, sleeping houses, takraav line); the lagna → `calculate_birth_chart` |
 | `lk-houses` | the occupied houses read by the house before the planet: pakka ghar, Lal Kitab exaltation and debilitation, friends and enemies in the house, sleeping planets, dharmi or sinful; one unit per house that answers the person's question, each tied to its flags, the editions kept apart | the per-planet flags in the Lal Kitab block of `prepare_consultation` |
-| `lk-rin` | the debt (rin) signatures, both editions shown separately, with one unit for pitri rin (Jupiter's houses 2, 5, 9, 12 holding the listed planets); said as traditional family symbolism from the birth chart only. No debt is named: the gate is not evaluated. The section text carries the sentence "A rin (debt) here is traditional family symbolism read from the birth chart only: it names no debt, blames no one and is not a curse." Every rin unit is graded Weak, Contradictory or Unknown | the rin line of the Lal Kitab block of `prepare_consultation` (`lal_kitab.rin_line`: LK1952 p146-150 and KB B12 rows, Mercury in the root, the gate facts) |
+| `lk-rin` | the debt (rin) signatures, both editions shown separately, with one unit for pitri rin (Jupiter's houses 2, 5, 9, 12 holding the listed planets, or the rows that depend on Jupiter's own house, LK1952 p149 and LKS p167-168); said as traditional family symbolism from the birth chart only. No debt is named, even when the gate is met; when the gate line says "not met", the unit says that no rin shows on this test. The section text carries the sentence "A rin (debt) here is traditional family symbolism read from the birth chart only: it names no debt, blames no one and is not a curse." Every rin unit is graded Weak, Contradictory or Unknown | the rin line of the Lal Kitab block of `prepare_consultation` (`lal_kitab.rin_line`: LK1952 p146-150 and KB B12 rows, Mercury in the root, the gate facts) |
 
 
 Remedies: only when the person asked (`remedies_requested: true`), as remedy cards in `remedies` (planet, Lal Kitab
@@ -42,7 +42,7 @@ lists refuse medical and death words and the never-recommend remedies everywhere
 | Judge the house before the planet; then pairs and sequence | LK1952 p867-870; lal-kitab-method.md §3 |
 | Pakka ghar, exaltation and debilitation, sleeping planets, dharmi and sinful states | KB B7 (Shrimali; pages 40-44 as the KB gives them); LK1952 p117-119 (sleep test), as `lal_kitab.py` prints them |
 | Clash (takraav): house N with house N+7, the clash on house 9 helpful; never a "sudden blow" | LK1952 p132-133 |
-| Rin signatures from the birth chart only, both editions apart; no debt named (the p150 gate does not say all or any) | LK1952 p144-150; LKS p164-174 (KB B12) |
+| Rin signatures from the birth chart only, both editions apart; no debt named; the gate read as any one of houses 2, 5, 9, 12 afflicted (CR-L04) | LK1952 p144-150; LKS p164-174 (KB B12) |
 | Pitri rin: the listed planets in Jupiter's houses 2, 5, 9, 12 | LK1952 p146-150; LKS p164-174 |
 | Fixed and changeable results (whether a remedy applies), the editions disagreeing | LK1952 p59-60; KB B7 (page 47 as the KB gives it; CR-L01) |
 | Reassure rather than frighten; the author says his calculations may be wrong | LK1952 p1182 |
@@ -71,4 +71,4 @@ confirmation is Weak; a house whose occupant and helper houses agree is at most 
 |---|---|
 | approximate time | every unit carries `sensitivity`; drop a section whose lagna class is `high` or `very high` (every house would move) |
 | unknown time | no Lal Kitab report: every section rests on the houses counted from the lagna; ask for the time |
-| any time | a named debt (the gate is not evaluated); house delineations beyond what the reference files state; remedies not asked for |
+| any time | a named debt (even when the gate is met); house delineations beyond what the reference files state; remedies not asked for |

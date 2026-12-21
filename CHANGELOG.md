@@ -6,6 +6,21 @@ problem was observed, what exposed it, what changed, why that solution, and how 
 
 ## [Unreleased]
 
+### Lal Kitab
+- The rin (debt) line now says whether its condition is met: any one of houses 2, 5, 9 or 12 afflicted (Shrimali p165 says
+  "any"; LK1952 p150 says neither all nor any). It also lists the pitri rows that depend on Jupiter's own house, such as
+  Saturn in 2 with Jupiter in 7, which were missing (LK1952 p149; Shrimali p167-168). The books' lists stay apart and no
+  debt is named. The condition is met in about 3 of 4 random placements, so it is weak evidence.
+
+### Chart facts
+- Sign exchanges are printed with their kind (Phaladeepika VI.32-34), and a partner direction line follows Phaladeepika X.12.
+- `astro chart input.json --time-unknown` keeps only the facts that hold through the whole birth day.
+- The engine output states the running dasha (major, sub and sub-sub period, with end dates) in one line.
+
+### Book search
+- The word list that filters medical and death lines from book text catches more terms and blocks fewer ordinary lines,
+  such as the sign Cancer beside a planet, sign or house word.
+
 
 ### Engine
 - `get_dasha` refuses `levels=True` (a bool passed as level 1) and malformed `from_date`/`to_date`; dates are compared
