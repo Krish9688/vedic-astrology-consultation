@@ -506,6 +506,13 @@ def render_md(c):
     on = m["transit_date"]
     birth = m["birth_local"][:10]
     L += ["", "## Vimshottari (MD / AD; PD shown inside the running AD)", ""]
+    run, level = [], c["vimshottari"]
+    while hit := next((p for p in level if p["start"] <= on < p["end"]), None):
+        run.append(hit)
+        level = hit.get("sub", [])
+    if run:
+        L.append(f"- **Running dasha on {on}:** "
+                 + ", ".join(f"{k} {p['lord']} (to {p['end']})" for k, p in zip(("MD", "AD", "PD"), run)))
     for md in c["vimshottari"]:
         L.append(f"- **{md['lord']}** {md['start']} → {md['end']}")
         for ad in md["sub"]:
