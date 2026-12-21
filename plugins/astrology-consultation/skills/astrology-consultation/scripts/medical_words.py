@@ -43,6 +43,8 @@ sign use too. Kept on purpose: "birth of a quadruped" (the grader called it clea
 Word-list round 3, 2026-12-11 (_BOOK_WL3): the T28 blind-set leaks (apasmara, kushtha, unmada, "quits the body", hanged, ...). Book lines
 pass through book_neutral(): sign_cancer() plus plain metaphors read as neutral words ("killer app", "wounded pride", "death of a project",
 "live long in a foreign land", "to heart"). "Ayur sthana" in a list of house names still hits (accepted).
+Word-list round 4, 2026-12-21 (_BOOK_WL4): the T30 blind-set leaks ("early departure", "burning ground", ague, madman, noose, ...) and four
+more metaphors ("dead letter", "fever pitch"). Left: "his eyes will turn pale and sink" (no safe word); teeth and chest build lines still hit.
 """
 import os
 import re
@@ -563,6 +565,24 @@ _BOOK_WL3 = (
 )
 BOOK_EXTRA = BOOK_EXTRA + "|" + _BOOK_WL3
 
+# word-list round 4, 2026-12-21 (T31): leaks of the T30 blind set (book text only)
+_BOOK_WL4 = (
+    # death, its manner, after death
+    r"(?:early|untimely|premature) departure\b(?! (?:for|to)\b)|departure from (?:this|the) (?:world|earth|life)|"
+    r"departure of the (?:head of the (?:family|house|household)|breadwinner)|from the earth in (?:the|his|her)\b|"
+    r"(?:son|daughter|child|infant)(?: \w+)? (?:will|shall|may|is|are) (?:be )?lost\b(?! (?:in|to|for|at|without)\b(?! the (?:dasha|bhukti|period)))|"
+    r"child['’]?s loss|loss in infancy|cast(?:s|ing)? off (?:his|her|the|this) (?:earthly|mortal|body)\b|body is cast off|"
+    r"leav(?:es?|ing) (?:the|his|her) body|(?:end(?:s|ed|ing)?) (?:his|her|their) own (?:days|existence|life)|by the noose|strangulat\w*|"
+    r"(?:native|father|mother|husband|wife|child|son|king)['’]s end\b|an? end by (?:\w+ )?(?:water|fire|drowning|poison|weapons?|falls?)|"
+    r"(?:mother|father|parent|husband|wife|native) passes beyond\b(?! (?:the|his|her|what|all|any)\b)|burning[- ]ground|burning ghat|"
+    r"nether (?:realms?|worlds?|regions?)|wanders? as an? (?:ghost|spirit|preta)|tombs?|headsman\w*|(?:last|extreme) penalty|"
+    r"gives? (?:long|short|middle|medium) years|"
+    # body and mind
+    r"hands of (?:the |a )?physicians?|vata-pitta\w*|madm[ae]n|madwom[ae]n|mind is unhinged|unhinged mind|"
+    r"cuts? by an? (?:blade|knife|sword|weapon)|(?:burning )?heat (?:of|in) the body|ague\w*"
+)
+BOOK_EXTRA = BOOK_EXTRA + "|" + _BOOK_WL4
+
 # Report strings: STRONG plus these (the old render_report _MED, less what STRONG now carries). The two entries that
 # need the relative-word list stay in render_report.py.
 REPORT_WORDS = (
@@ -931,6 +951,9 @@ _BOOK_METAPHOR = [(re.compile(p, re.I), r) for p, r in (
     (r"\b(?:live|lives|lived|living) long (in|at) (a |the )?(foreign|distant|other|another|far)\b", r"reside \1 \2\3"),
     (r"\b(to|at|by) heart\b", r"\1 mind"), (r"\bheart of (the|a|his|her|every)\b", r"core of \1"), (r"\bheart and soul\b", "fully"),
     (r"\b(lose|loses|lost|take|takes|took) heart\b", r"\1 courage"),
+    (r"\bdead letters?\b", "unused rule"), (r"\bfever pitch\b", "high pitch"),
+    (r"\boperation of (the |a |his |her )?(business|firm|shop|trade|company|law|rule|yoga)\b", r"running of \1\2"),
+    (r"\bpoisoned (relations|relationships?|friendships?)\b", r"bitter \1"),
 )]
 
 
