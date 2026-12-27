@@ -6,6 +6,14 @@ problem was observed, what exposed it, what changed, why that solution, and how 
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-28
+
+Clearer facts in the engine output, a Lal Kitab debt line that states whether its condition is met, and shorter chat replies.
+
+### Answers and reports
+- Chat replies aim for about 70% of the word limit that applies. Written reports keep their full content; page ranges describe
+  the result and are not targets. The skill reads only the files it names for a question.
+
 ### Lal Kitab
 - The rin (debt) line now says whether its condition is met: any one of houses 2, 5, 9 or 12 afflicted (Shrimali p165 says
   "any"; LK1952 p150 says neither all nor any). It also lists the pitri rows that depend on Jupiter's own house, such as
@@ -33,6 +41,13 @@ problem was observed, what exposed it, what changed, why that solution, and how 
   or Moderate at most. The Saturn-over-the-Moon-sign rows in the wealth, education and reputation reports are labelled
   background markers, and a window resting on a transit alone, with no dasha named, is refused. "Major period" and
   "<planet> period" still count as a dasha basis; only a Strong grade is refused for a D24 or arudha unit.
+
+### Validation
+- Blind comparisons of new against old, each on a synthetic chart with one run per side and a grader who wrote none of the text:
+  Lal Kitab debt line 104 against 92 of 120; sign exchanges and partner direction 92 against 87. Reply length: 223 against 217 of
+  250 before a wording fix, then 176 against 178 of 200, which is within noise; four replies came to 1,094 words against 1,244.
+- The report wording was not tested by behaviour.
+- Test suite, all seven parts: 5,049 passed, 0 failed, 37 skipped.
 
 ## [3.14.0] - 2026-12-03
 
