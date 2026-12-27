@@ -187,10 +187,6 @@ knowledge graph stays private. `python3 tools/kg/project_graph.py --check` exits
 - **Update Graphify**: `git -C vendor/graphify pull`, read its CHANGELOG, then
   `.venv-graphify/bin/pip install --no-build-isolation --only-binary=:all: --no-binary=graphifyy ./vendor/graphify`
   and rebuild; `graph_checks.py` (and, in the private build, `retrieval_eval.py`) must still pass.
-- **Backups**: `backups/2026-09-25_pre-v3.1/` holds the v3 skill source, installed copy, package and the previous
-  index. To restore v3: extract `installed-skill.tgz` into `~/.claude/skills/`. Everything derived (extraction,
-  graph, index) can be regenerated from the books + source maps, so the irreplaceable items are the books, the
-  source maps, the KB bundle and the skill source — back those up with Time Machine or a copy of the folder.
 
 ## 10. Known limitations
 

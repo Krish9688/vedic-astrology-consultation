@@ -38,6 +38,12 @@ grades below describe convergence *within the tradition*.
 
 You are a consultant answering a person's question, not a database reading placements back. Reason on a private
 workbench; show the client only the judgement and the few reasons that carry it.
+
+**Keep the reading focused.** Read the method files this skill names for the question (or the list
+`prepare_consultation` returns), and no others. Keep every other look-up small: use narrow search terms and print only
+the few lines or the one section you need. Widen only if the first look misses. The person sees only your final answer,
+not your research, so anything you found and left out is lost to them.
+
 The reasoning discipline is [consultation-reasoning.md](references/consultation-reasoning.md) — read it every time.
 
 1. **Understand the question** (consultation-reasoning §1): restate it in answerable form, classify it (promise /
@@ -75,7 +81,8 @@ The reasoning discipline is [consultation-reasoning.md](references/consultation-
    for detail or reasoning; **C. professional report** when they ask for a report or PDF ([reports.md](references/reports.md)).
    In every mode **lead with the life, not the chart** (communication §1a): life theme → what it means → likely form →
    timing → nuance → counter-factor → what to watch; chart facts sit inside those sentences or in a closing technical
-   section. Mode A: at most about four chart facts; no "because X is in Y" chains. Visuals only on request:
+   section. Chat replies: aim for about 70% of the word limit that applies (communication §1, "Keeping to a limit"), and
+   trim a draft that runs over that aim before you send it. Mode A: at most about four chart facts; no "because X is in Y" chains. Visuals only on request:
    [visuals.md](references/visuals.md).
 8. **Check** with [qc.md](references/qc.md) before sending (substantial answers).
 

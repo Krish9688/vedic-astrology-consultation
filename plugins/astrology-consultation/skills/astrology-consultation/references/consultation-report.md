@@ -30,7 +30,7 @@ to their own questions. The other report types (`/astro-report`, reports.md) rem
    Leave out anything not given; it prints as "Not provided". Bracketed placeholders are refused.
 2. Call `prepare_consultation_report(intake)` (CLI: `astro consultation-report intake.json`). Field-named errors come
    back as a list; ask the person about each one instead of guessing.
-3. Read the brief. Write the model:
+3. Read the brief. Write the model: short summary, full chapters, tight points, none left out (it is the full record).
    - The summary.
    - The kundli readings: lagna, Moon, Sun, current period, yogas, strengths, transits.
    - The Lal Kitab readings (LK ids only): overview, debts, varshaphal.

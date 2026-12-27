@@ -96,6 +96,12 @@ restated caveat, a third reason); none is an extra sentence or a slot to fill. O
 talk, never the verdict or the main counter-weight. Headings only when they genuinely help. Name **at most about four chart facts**
 in the main text of a focused answer; the rest stays on the workbench [R3-EP2].
 
+**Keeping to a limit.** When a maximum word or character count applies to a reply, from the person or from this file,
+aim for about 70% of it, because replies come out longer than you estimate: about 105 words for "under 150", 210 for
+a focused answer (245 when timing is the question), 155 for §3a, 420 for a deep one. A limit given with one request covers only
+that reply; one set for the whole conversation holds until the person asks for something longer. Go over a limit rather
+than leave out safety information. Written reports (mode C) follow [reports.md](reports.md) §1 instead.
+
 ## 1b. Shape of a deep consultation (mode B)
 
 Same judgement, more of the argument shown. Still answer first; depth is added after the answer, not before it.

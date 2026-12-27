@@ -24,8 +24,12 @@ the project's research notes (not part of this package). All structure here is *
    files, scripts or internal registers.
    A rasi chart is drawn above the positions table when `appendix.positions` has an Ascendant row:
    `chart_style` picks `north` (default) or `south`; only one style is drawn.
-7. **Proportionate length**: compact 2–4 pages, topic report 6–12, twelve-month forecast 8–15, complete life report
-   15–30. A catalogue of techniques is not thoroughness.
+7. **Proportionate length, full content**: reports usually come to 2–4 pages (compact), 6–12 (topic), 8–15
+   (twelve-month forecast) or 15–30 (complete life). These describe the result; they are not targets. Only a limit the
+   type or the person sets is a limit (`outlook` two pages, a requested "one page"). Keep each point tight, but never
+   shorten the report by leaving points out: the reader uses it as the full record and does not see the calculation or
+   the workbench, so anything omitted is lost to them. Keep the summary short and let the body run as long as the
+   material needs. A catalogue of techniques is not thoroughness.
 8. **Not in a report unless asked**: remedies (then only via remedy-safety.md), numerology, gemstones, lucky numbers,
    exhaustive divisional tables, month-by-month filler, numerical "indices".
 9. **Balanced**: neither doom nor a glossy picture that hides a real difficulty; every difficulty with its size,
