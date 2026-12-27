@@ -1,4 +1,4 @@
-# Knowledge system: Graphify knowledge graph over the astrology library (v3.14; 51 books registered, 21 with source maps; graph: 32,919 nodes, 284,257 edges, graph.json of 2026-12-07)
+# Knowledge system: Graphify knowledge graph over the astrology library (v3.15; 51 books registered, 21 with source maps; graph: 32,723 nodes, 282,733 edges, graph.json of 2026-12-21)
 
 > **Editions.** This describes the owner's build. The public edition (from 3.7.0) carries the Lal Kitab rules, code and
 > remedies but not the Lal Kitab knowledge base, its audit, the Varshaphal table or any graph. `kg.py` and `search.py`
