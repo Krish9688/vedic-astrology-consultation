@@ -1,5 +1,5 @@
 # Validate a staged source map before it enters the knowledge system.
-# usage: .venv-graphify/bin/python tools/kg/validate_map.py sourcemaps/staging/BPHS_part1.md --pages 1-120
+# usage: python3 tools/kg/validate_map.py sourcemaps/staging/BPHS_part1.md --pages 1-120
 # Checks: completion log, tags, citations, page ranges, and a spot-check that each sampled rule's distinctive words
 # appear on the page(s) it cites. Writes validation/sourcemaps/<name>.md; exit 1 if it fails the thresholds.
 import hashlib, json, os, random, re, sys

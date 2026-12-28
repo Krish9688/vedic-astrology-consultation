@@ -204,6 +204,16 @@ sentence ("May–October 2027, the Venus sub-sub-period inside the Jupiter perio
 leave it out. A period chosen as *the* marriage or career window must have its lord linked to that network
 specifically (Raman's tiers), not only to a neighbouring house.
 
+**Test every window against its own months.** Before you recommend a period, list what the engine returns for those
+same months: sub-period changes, Jupiter and Saturn sign stays, exact contacts and retrograde returns. Then:
+- *Something in it works against the matter*: say so in the sentence that gives the window ("July to December 2028 is
+  the better time to switch, though costs stay heavy through it"), or shorten the window. Never leave the clash for the
+  person to find by comparing two paragraphs.
+- *The support is not there throughout*: keep one window, narrowed to the best-supported part, not the outer dates. Say
+  where it peaks when the peak falls near one end.
+- *A pressure period has an end*: give the end as well as the start, or say that the data stops before it.
+- Two windows in one answer must not overlap with opposite advice.
+
 **Keep facts at their true precision.** Describe contacts by orb: within about 1° "exact", 1–3° "close", beyond
 that "in range"; never "almost exactly" for 2°+. Say whether a slow transit is *applying* (moving toward the natal
 point) or *separating* — a retrograde planet moving away is not "passing over" it. When you flag birth-time

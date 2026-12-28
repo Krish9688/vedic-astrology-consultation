@@ -88,7 +88,9 @@ from confirming; reversed period dates must be caught; a diagnosis/death/guarant
   directly represented ones; common placements and near-always-true transits are not presented as strong evidence.
 - [ ] **One early sign to watch** is given for timed or thematic predictions.
 - [ ] **Windows**: every narrower window names the layer that produces it (sub-period, transit contact); none without a
-  basis. The period chosen as *the* window has its lord linked to the question's own network.
+  basis. The period chosen as *the* window has its lord linked to the question's own network. Each one was tested against
+  its own months: an opposing contact or stay inside it is named with it, gaps are not covered over, a pressure period
+  has an end date, no two windows overlap with opposite advice (consultation-reasoning §7).
 - [ ] **Promise grade** reflects the whole triad: a weak karaka or unsupported house keeps promise at Moderate at most.
 - [ ] **Precision of facts**: orbs described honestly (exact ≤ ~1°, close 1–3°); no transit projected beyond the data;
   superlatives only from complete comparisons; the compared items named.

@@ -7,7 +7,7 @@
 All commands run from the `_skill_workspace` folder inside your Astrology Books library folder. Everything stays on your Mac except
 step 4, which uses Claude to read the book (see the privacy note there).
 
-**1. Put the PDF or EPUB in the library folder** (the `Astrology Books` folder that holds `_skill_workspace`). It is only ever read. Keep its file name: the catalog, the extraction and the frozen accuracy files cite it, so a registered book is never renamed (if a file must be renamed, run `add_book.py relink`, which re-matches the catalog by SHA-256, and ask the owner first).
+**1. Put the PDF or EPUB in the library folder** (`books/`, beside `_skill_workspace`). It is only ever read. Keep its file name: the catalog, the extraction and the frozen accuracy files cite it, so a registered book is never renamed (if a file must be renamed, run `add_book.py relink`, which re-matches the catalog by SHA-256, and ask the owner first).
 
 EPUBs are read directly, without converting them to PDF: the text comes from the EPUB's own reading order, and each non-empty section counts as one "page", so page numbers in answers and `search.py --page` are "epub section" numbers, not printed pages. `register` records the page convention itself.
 
@@ -53,7 +53,7 @@ the book will then be in the full-text index and the graph's page layer, just wi
 ```bash
 .venv/bin/python tools/kg/add_book.py rebuild
 ```
-This rebuilds the full-text index, the extraction, the Graphify graph, runs `validation/graph_checks.py` (must pass)
+This rebuilds the full-text index, the extraction, the knowledge graph, runs `validation/graph_checks.py` (must pass)
 and the retrieval test. Then read the reports in `validation/`:
 - `library_integrity.md`: the new book shows "OK";
 - `ocr_quality.md`: pages flagged low should be image-checked before their wording is trusted;
@@ -88,6 +88,7 @@ Add a line to `CHANGELOG.md` (the repository root file) describing what changed.
 
 For an English book with image tables, multi-column pages or broken OCR lines, add `--docling` to the text step:
 `.venv/bin/python tools/kg/add_book.py text <ID> --docling`. It runs the usual extraction first, then Docling in its
-own environment (`.venv-docling`), and keeps for each page whichever text is more complete (catalogue records
+own environment (`.venv-docling`; make it first: `uv venv .venv-docling`, then
+`uv pip install -p .venv-docling docling ocrmac`), and keeps for each page whichever text is more complete (catalogue records
 `… + Docling (per-page fallback)`). Not recommended for Hindi books (Docling drops pages there). First use downloads
 Docling's models from Hugging Face; no book content leaves the machine.

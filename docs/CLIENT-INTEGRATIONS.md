@@ -44,7 +44,8 @@ astrology skills side by side would both trigger, so replace rather than add:
 
 1. **Backup:** `mkdir -p ~/.agents/skills-disabled && mv ~/.agents/skills/vedic-prediction-synthesis ~/.agents/skills-disabled/`
    (moves only the symlink; the Desktop folder and the archived zip stay untouched).
-2. **Install:** `unzip astrology-consultation-v3.5.skill -d ~/.agents/skills/` and add the MCP block below to
+2. **Install:** download the `.skill` file from the GitHub release `v3.16.0`, then
+   `unzip astrology-consultation-3.16.0.skill -d ~/.agents/skills/` and add the MCP block below to
    `~/.codex/config.toml`.
 3. **Test:** in ChatGPT (Codex) start a new thread: "Using astrology-consultation, calculate the synthetic chart
    1992-03-14 09:40 UTC, 51.5N 0.12W and tell me its rising sign" — expect a `calculate_birth_chart` tool call and

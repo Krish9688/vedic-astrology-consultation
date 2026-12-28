@@ -28,7 +28,7 @@ git clone https://github.com/Krish9688/vedic-astrology-consultation && cd vedic-
 
 Platforms: macOS and Linux. On Windows, use WSL 2.
 
-Current version: 3.15.0 (skill v3.15; plugin, engine and skill share one number), released 2026-12-28. Changes: [CHANGELOG.md](CHANGELOG.md) and [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md).
+Current version: 3.16.0 (skill v3.16; plugin, engine and skill share one number), released 2026-12-28. Changes: [CHANGELOG.md](CHANGELOG.md) and [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md).
 
 ## What it does
 
@@ -76,7 +76,7 @@ Health, illness and death are not read in this practice. If you ask, the skill a
 
 Open [docs/USER-GUIDE.html](docs/USER-GUIDE.html) in a browser. It is one offline page you can flip through with the Prev and Next buttons, the arrow keys or a swipe. It covers install, asking questions, the report types, how to read a report, what the skill does well, its known limits, what you can learn from it, the safety rules and a glossary.
 
-One page explains the knowledge graph. The graph is built by Graphify from page-cited rule maps of the astrology books, with no language model in the build:
+One page explains the knowledge graph. The graph is built by a small script from page-cited rule maps of the astrology books, with no language model in the build:
 
 - **Nodes** are books, pages, rules and the chart concepts the rules talk about: planets, houses, signs, yogas, nakshatras, divisional charts and techniques.
 - **Edges** say how they connect. A rule comes from a page of a book (`RULE_FROM`, `PART_OF`), applies to or mentions concepts (`APPLIES_TO`, `MENTIONS`), and may disagree with another rule (`CONTRADICTS`).

@@ -6,6 +6,29 @@ problem was observed, what exposed it, what changed, why that solution, and how 
 
 ## [Unreleased]
 
+## [3.16.0] - 2026-12-28
+
+Recommended time windows are checked against everything else in the same months, and the book tools need one tool less.
+
+### Answers and reports
+- A recommended time window is checked against everything else the chart shows in the same months. A factor that works
+  against it is stated together with the window, or the window is made shorter. Pressure periods get an end date.
+- A "how sure are you" answer says so when the rising sign changes within about five minutes of the birth time.
+
+### Question routing
+- "Is this the right time?" and "How will 2027 be?" now count as timing questions, so the timing rules are read.
+
+### Book tools
+- `tools/kg` builds the knowledge graph with the Python standard library. Graphify is no longer needed, and no graph report,
+  wiki or Obsidian export is written. The user guide now shows the 12 topics with the most rules.
+
+
+### Validation
+- Blind comparison of new against old on two new synthetic charts, six questions, one run per side and a grader who wrote none
+  of the text: 257 against 237 of 300; the new side won 5 of 6 questions and lost "How sure are you?" (39 against 42). Small
+  wording edits made after it were not compared again. The rising-sign line was not exercised by these charts.
+- Test suite, all seven parts: 5,067 passed, 0 failed, 37 skipped.
+
 ## [3.15.0] - 2026-12-28
 
 Clearer facts in the engine output, a Lal Kitab debt line that states whether its condition is met, and shorter chat replies.

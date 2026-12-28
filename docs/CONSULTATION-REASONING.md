@@ -5,7 +5,7 @@
 > **Related:** ROADMAP.md, TESTING.md, KNOWLEDGE-SYSTEM.md.
 
 v3.2 adds a reasoning layer on top of the v3.1 knowledge system. Nothing below replaces the calculation inputs, the
-books, the Graphify knowledge graph, provenance, the contradiction register, or the Jaimini/Lal Kitab separation.
+books, the knowledge graph, provenance, the contradiction register, or the Jaimini/Lal Kitab separation.
 
 > **Editions.** From 3.7.0 the public edition also answers Lal Kitab requests, as a separate system from Parashari and
 > with remedies only on request; the knowledge-base and annual-table parts below describe the owner's private build.
@@ -22,7 +22,7 @@ Chart data from a calculation engine (never from books or the graph) → chart_f
   ↓  natal PROMISE class (promised / delayed / modified / weak / not supported)                           §3
   ↓  ACTIVATION: MD chapter → AD episode → PD narrowing; kept separate from promise                    §4, timing §0
   ↓  TRIGGER: slow transits inside active periods; base-rate discounts; granularity earned               timing §0
-  ↓  retrieve supporting rules and disputes: kg.py sources / search.py --page (Graphify graph + index)
+  ↓  retrieve supporting rules and disputes: kg.py sources / search.py --page (knowledge graph + index)
   ↓  SCENARIOS: 2–4 concrete manifestations ranked by specific support                                    §5
   ↓  CONTRADICTIONS: decide what each factor controls; both strands kept                                  §6
   ↓  CONFIDENCE per claim (event / timing / manifestation) from quality, not quantity                     §7
@@ -32,7 +32,7 @@ Chart data from a calculation engine (never from books or the graph) → chart_f
             (≤ ~4 chart facts; technical basis optional)                               communication §1
 ```
 
-Graphify's role is unchanged and deliberately limited: source retrieval, page lookup, disputes, provenance,
+The graph's role is unchanged and deliberately limited: source retrieval, page lookup, disputes, provenance,
 related rules and cross-book/cross-tradition evidence. It never decides the judgement.
 
 ## 2. Components

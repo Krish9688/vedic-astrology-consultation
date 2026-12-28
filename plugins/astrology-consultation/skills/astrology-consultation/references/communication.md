@@ -178,7 +178,9 @@ in **150–220 words**: not a second reading, not a defence of astrology. Five p
 
 1. **Verdict in one line**: the firmest part and the softest part.
 2. **A grade per part** (whether, when, what form), one reason each, in the grades already given: a grade does not
-   move because the person asked (qc.md). Quote the engine's birth-time figure once, for the window.
+   move because the person asked (qc.md). Quote the engine's birth-time figure once, for the window. If the rising
+   sign changes within about five minutes of the birth time, add in the same sentence that the houses counted from it
+   depend on this.
 3. **What the grade word means**, one sentence, only if this conversation has not had it yet (§3); and that there is
    no percentage, even when pressed, because nobody has measured how often readings like this come true. Name no
    study unless the person asks whether astrology works ([evidence-card.md](evidence-card.md)).

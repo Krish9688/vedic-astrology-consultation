@@ -1,9 +1,9 @@
-# Deterministic, local extraction of the astrology library into Graphify's extraction schema.
+# Deterministic, local extraction of the astrology library into nodes and edges.
 # No LLM, no network. Reads: knowledge/catalog.json, text/*.jsonl, sourcemaps/*.md, the skill's contradiction
 # register and (private edition only) the Lal Kitab KB v2.2. Writes: knowledge/extraction.json + validation/*.md reports.
 # Rule ids: reads and rewrites knowledge/curation/rule_ids.json; the owner's page checks: knowledge/curation/page_checks.json
 # (both explained in docs/KNOWLEDGE-SYSTEM.md section 13).
-# usage: .venv-graphify/bin/python tools/kg/extract.py
+# usage: python3 tools/kg/extract.py
 import datetime, hashlib, json, os, re, sys
 from collections import Counter, defaultdict
 
@@ -638,7 +638,7 @@ def write_reports(dup_pages, sim):
 
 
 def merge_parallel(es):
-    """One edge per (source, target, relation): Graphify's graph keeps a single edge per pair, so merge first
+    """One edge per (source, target, relation): merge parallel ones first
     (roles become a list, weights add up, the first printed page wins) instead of silently losing attributes."""
     merged = {}
     for e in es:
