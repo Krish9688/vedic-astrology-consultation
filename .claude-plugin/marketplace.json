@@ -8,7 +8,13 @@
   "plugins": [
     {
       "name": "astrology-consultation",
-      "source": "./plugins/astrology-consultation",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Krish9688/vedic-astrology-consultation.git",
+        "path": "plugins/astrology-consultation",
+        "ref": "v3.16.0",
+        "sha": "5bdf34c6f3d230c5a124db882de6fcba8bcc9bc0"
+      },
       "description": "Life-first Vedic astrology consultations and reports, backed by a local Swiss Ephemeris engine (dashas, vargas, Shadbala, Ashtakavarga, Jaimini, birth-time sensitivity) over MCP. Private by default. macOS and Linux; Windows via WSL 2.",
       "category": "lifestyle",
       "tags": ["astrology", "vedic", "jyotish", "mcp", "local-first"]
