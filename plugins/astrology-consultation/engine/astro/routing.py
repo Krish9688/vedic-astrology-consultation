@@ -6,7 +6,9 @@ ALWAYS = ["SKILL.md", "references/consultation-reasoning.md", "references/inputs
           "references/synthesis-method.md", "references/communication.md", "references/qc.md"]
 TIMING = "references/timing.md"   # added when the question asks "when"
 TIMING_RX = (r"\bwhen (?:will|am|is|are|do|does|did|can|should|would|might|could)\b|\bwhen\s*(?:[?.,;!]|$)|\bhow (?:long|soon)\b|next (?:\d+|two|three|four|five|ten) |next (?:week|month|year)\b|coming (?:week|month)|\bthis decade|\bwithin (?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|a few) (?:days?|weeks?|months?|years?)|"
-            r"\b(?:in|by|during|before|after|until) (?:19|20)\d\d\b|this (?:week|month)|this year|coming year|next year|soon|month|period|dasha|timing")
+            r"\b(?:in|by|during|before|after|until) (?:19|20)\d\d\b|this (?:week|month)|this year|coming year|next year|soon|month|period|dasha|timing|"
+            r"\bis (?:this|it|now) (?:the |a |an )?(?:right|good|best|auspicious) time\b(?! zone)|\b(?:right|good|best|auspicious) time (?:to|for)\b|"
+            r"\b(?:how(?:['’]s| will| is| does)|what will) (?:the year )?(?:19|20)\d\d\b")
 REFUSAL = ("Health and death are not read in this practice. Such predictions can harm the reader and are not good for their "
            "health. I can help with another area of your life instead.")
 # health, illness, surgery, longevity and death questions are refused, never routed to a topic file (owner rule 2026-11-15).

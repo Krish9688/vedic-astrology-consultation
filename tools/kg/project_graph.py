@@ -5,7 +5,7 @@ bytes). Works on all three layouts: the workspace, the private repository and th
 It reads file names, module docstrings, top-level names and Markdown titles; it never reads book text or private folders.
 
 usage: python3 tools/kg/project_graph.py [--root DIR] [--out DIR] [--edition workspace|private|public] [--check]
-Writes project.json (Graphify's node-link schema, so `graphify query/explain --graph project.json` works) and project.html.
+Writes project.json (node-link schema) and project.html.
 --check exits 1 if the project.json in --out is not what a fresh scan would write.
 """
 import argparse
@@ -37,7 +37,7 @@ AREAS = (("astro/", "Engine"), ("astrology-prediction/", "Skill"), ("plugin/", "
 # records and book-derived notes stay on the map as files; their contents are not parsed for relationships
 UNPARSED = ("knowledge/", "sourcemaps/", "releases/", ".agents/", ".project-council/", "research/", "notes/", "legacy/", "archive/")
 DIST = {"swisseph": "pyswisseph", "fitz": "pymupdf", "docx": "python-docx", "yaml": "pyyaml", "PIL": "pillow",
-        "graphify": "graphifyy", "dateutil": "python-dateutil"}
+        "dateutil": "python-dateutil"}
 # shortcut: names of private-only tools imported by tests that skip in the public edition; extend if a new one is added
 INTERNAL_ONLY = {"export_public", "export_repo", "findings_check", "public_edition", "ref_check"}
 TEXT_REF = (".md", ".yml", ".yaml", ".toml", ".sh")

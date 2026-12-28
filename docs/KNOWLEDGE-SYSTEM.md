@@ -1,4 +1,4 @@
-# Knowledge system: Graphify knowledge graph over the astrology library (v3.15; 51 books registered, 21 with source maps; graph: 32,723 nodes, 282,733 edges, graph.json of 2026-12-21)
+# Knowledge system: knowledge graph over the astrology library (v3.16; 51 books registered, 21 with source maps; graph: 32,723 nodes, 282,738 edges, built from the extraction of 2026-12-21)
 
 > **Editions.** This describes the owner's build. The public edition (from 3.7.0) carries the Lal Kitab rules, code and
 > remedies but not the Lal Kitab knowledge base, its audit, the Varshaphal table or any graph. `kg.py` and `search.py`
@@ -8,13 +8,13 @@
 ## 1. The flow
 
 ```
-Your books (PDFs in Astrology Books/ — never modified; SHA-256 recorded in knowledge/catalog.json)
+Your books (PDFs in Astrology Books/books/ — never modified; SHA-256 recorded in knowledge/catalog.json)
   ↓  text extraction (PyMuPDF) / local OCR (macOS Vision, en-US + hi-IN)           → text/<ID>.jsonl (one row per PDF page)
   ↓  quality checks: OCR score, near-empty pages, duplicate files/pages             → validation/*.md
   ↓  full-text index (SQLite FTS5, page provenance)                                 → index/library.sqlite
   ↓  source maps: page-cited paraphrased rules, tagged by tier (one per book)       → sourcemaps/<ID>.md
   ↓  deterministic extraction (no LLM): rules, pages, books, entities, disputes      → knowledge/extraction.json
-  ↓  Graphify: schema validation → graph build → communities → report → exports      → graphify-out/graph.json, GRAPH_REPORT.md, graph.html
+  ↓  graph build: soundness checks → graph and offline viewer                          → graphify-out/graph.json, graph.html
   ↓  retrieval: scripts/kg.py (graph) + scripts/search.py (full text)
 Chart data from a calculation engine (the local engine, or a supplied chart) → scripts/chart_facts.py (derived facts)
   ↓
@@ -30,7 +30,7 @@ never asked what a planet's position is. The graph only answers "what do the boo
 
 ```
 Astrology Books/
-├── *.pdf                         the library (authoritative; read-only)
+├── books/                        the library: PDF and EPUB files (authoritative; read-only)
 ├── Lal Kitab Knowledge Base/, LalKitab_v2.2_Reference_and_Skill_Bundle/   untouched
 ├── astrology-consultation-v3.skill, -v3.1.skill                           packages for the Claude app
 └── _skill_workspace/
@@ -40,36 +40,28 @@ Astrology Books/
     │   ├── catalog.json          one record per book: title, author, translator, edition, year, language,
     │   │                         system, tier, text layer, page convention, page count, SHA-256, duplicates
     │   ├── chapters/<ID>.json    chapter marks (PDF outline or heading heuristic)
-    │   └── extraction.json       Graphify-schema extraction (nodes + edges), rebuilt from sources
-    ├── graphify-out/             graph.json (the graph), GRAPH_REPORT.md, graph.html, project.json + project.html (+ optional wiki/, obsidian/)
+    │   └── extraction.json       extraction (nodes + edges), rebuilt from sources
+    ├── graphify-out/             graph.json (the graph), graph.html, project.json + project.html
     ├── text/, index/, sourcemaps/   (from v3)
     ├── tools/kg/                 extract.py, build_graph.py, add_book.py, project_graph.py, graph_view.py, viewer.html ;
     │                             tools/release_skill.py
     ├── validation/               graph_checks.py, retrieval_eval.py (private build) and generated reports
-    ├── vendor/graphify/          the inspected Graphify source (commit 4c73561, v0.9.67)
-    ├── .venv-graphify/           Graphify + deps (project-local)
     ├── backups/                  pre-change archives and every previous installed skill
     └── docs/                     this file, ADD-A-BOOK.md, ARCHITECTURE.md, CHANGELOG-v3.0-v3.3.md, TOOLING-INVENTORY.md, reports
 ```
 
-The suggested `books/ lal-kitab/ vedic/ …` layout was **not** imposed: moving the PDFs would break every recorded
-path and hash for no gain. The catalog gives the same organisation logically (system, tier, language per book).
+The books sit in one flat `books/` folder (moved there on 2026-12-28; file names and checksums unchanged). They are not
+split by subject: the catalog already records system, tier and language per book.
 
-## 3. Why Graphify is used this way
+## 3. How the graph is built
 
-Graphify (Apache-2.0, v0.9.67, very active) is mainly a code-graph tool. For documents and PDFs its normal path is a
-"semantic pass" in which an LLM reads the files — that would send the whole private, copyrighted library to a model
-API, and for 3,459 pages it would be slow, costly and non-deterministic. Instead:
-
-- **Extraction is ours and deterministic** (`tools/kg/extract.py`): it turns the already page-cited source maps, the
-  audited Lal Kitab KB and the contradiction register into Graphify's documented extraction schema.
-- **Graphify does what it is good at**: schema validation (`validate_extraction`), graph assembly (`build`),
-  community detection (`cluster`), hub/"god node" and surprise analysis, `GRAPH_REPORT.md`, optional
-  wiki/Obsidian export, and its CLI (`graphify query/explain/path --graph graphify-out/graph.json`).
-- **Graphify's fuzzy entity de-duplication is switched off** (`build(..., dedup=False)`), because it merges
-  similar-sounding labels — exactly what must not happen to rules. Possible duplicates are listed for review instead.
-- Its assistant hooks (`graphify install`, `graphify claude install`) were **not** run: they write to CLAUDE.md, add a
-  PreToolUse hook and install a code-oriented skill, none of which this project needs.
+- **Extraction is ours and deterministic** (`tools/kg/extract.py`): it turns the page-cited source maps, the audited
+  Lal Kitab KB and the contradiction register into nodes and edges. No language model reads the books.
+- **`tools/kg/build_graph.py` checks and writes the graph** with the standard library only. It stops on a missing field,
+  a repeated id, a repeated link or a link to a node that does not exist.
+- **Rules are never merged**, even when they sound alike. Possible duplicates are listed for review instead.
+- Until 2026-12-28 Graphify 0.9.67 did this step. It was dropped because only its file writer was needed, and because it
+  kept one link per pair of nodes, which lost 5 of the 282,738 links.
 - The graph is the retrieval layer, not the authority: every answer points back to a book page that `search.py
   --page` can show, and the books stay the source of truth.
 
@@ -153,8 +145,6 @@ python3 kg.py find "Jupiter aspecting the 7th lord" --tier classical
 python3 kg.py contradictions "Rahu exaltation"
 python3 kg.py pages "Guru 7th house marriage"            # pages in the Vedic books by default (51 indexed), Hindi LK1952 included
 python3 kg.py terms "Guru in 7th, navamsa"               # how the query is understood
-# Graphify's own tools on the same graph:
-_skill_workspace/.venv-graphify/bin/graphify explain "Gajakesari yoga" --graph _skill_workspace/graphify-out/graph.json
 open _skill_workspace/graphify-out/graph.html            # the knowledge graph, offline, in one file
 open _skill_workspace/graphify-out/project.html          # the map of the code and documents
 ```
@@ -168,8 +158,8 @@ writes both.
 
 `tools/kg/project_graph.py` maps the project itself: files and folders, Python imports, tests, Markdown links, file
 mentions, external packages, and the engine's MCP tools, CLI commands and REST routes. It uses the standard library, reads
-names, docstrings and titles only, and writes the same bytes for the same tree. The output follows Graphify's node-link
-schema, so `graphify explain "service.py" --graph project.json` works on it.
+names, docstrings and titles only, and writes the same bytes for the same tree. The output is a plain
+node-link JSON file.
 
 | Where | Files | Written by |
 |---|---|---|
@@ -184,9 +174,6 @@ knowledge graph stays private. `python3 tools/kg/project_graph.py --check` exits
 - **Add a book**: `docs/ADD-A-BOOK.md`. **Rebuild everything**: `.venv/bin/python tools/kg/add_book.py rebuild`
   (index → extraction → graph → checks → retrieval test). **Install**: `python3 tools/release_skill.py --version X`
   (archives the installed copy to `backups/installed-before-<time>/` first, runs self-tests, builds the package).
-- **Update Graphify**: `git -C vendor/graphify pull`, read its CHANGELOG, then
-  `.venv-graphify/bin/pip install --no-build-isolation --only-binary=:all: --no-binary=graphifyy ./vendor/graphify`
-  and rebuild; `graph_checks.py` (and, in the private build, `retrieval_eval.py`) must still pass.
 
 ## 10. Known limitations
 
@@ -207,7 +194,7 @@ It recovers image tables the text layer loses entirely and repairs broken OCR li
 (real-word share 0.746 → 0.937 once garbled glyph runs are filtered), is neutral on clean text, and loses whole Hindi
 pages. It is therefore an **opt-in** step for new English books (`add_book.py text ID --docling`), merged page by page
 with the baseline so no page gets worse (`tools/docling_text.py`). The existing library was not re-extracted; see
-ROADMAP.md. Graphify remains the retrieval/evidence layer only — it neither calculates nor reasons.
+ROADMAP.md. The graph remains the retrieval/evidence layer only — it neither calculates nor reasons.
 
 
 

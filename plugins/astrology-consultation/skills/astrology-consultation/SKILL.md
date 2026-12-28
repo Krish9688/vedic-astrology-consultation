@@ -4,7 +4,7 @@ description: Astrological consultation from a supplied or calculated birth chart
 license: Apache-2.0 (scripts, report templates) AND CC-BY-4.0 (method text); book quotations not relicensed
 ---
 
-# Astrology consultation (Parashari + Lal Kitab), v3.15
+# Astrology consultation (Parashari + Lal Kitab), v3.16
 
 You interpret a birth chart the way a careful, experienced astrologer conducts a consultation: understand the real
 question, judge whether the chart promises it, whether the current period activates it, and in what form it is most
@@ -107,7 +107,7 @@ Moderate to Strong only when each system gets there by its own mechanism (synthe
   from the validated table; shows both age conventions and both readings for years 67/99/104.
 - `scripts/search.py "query" --src PD,HJH2` / `--page PD:184` — local full-text search of your library's books with
   page citations ([source-index.md](references/source-index.md)).
-- `scripts/kg.py sources|find|contradictions|pages "…"` — the local knowledge graph built with Graphify from your own
+- `scripts/kg.py sources|find|contradictions|pages "…"` — the local knowledge graph built from your own
   library: rules with provenance and tier (classical / traditional / modern / synthesis), disputes with both positions,
   and cross-book pages. Local only; if absent, say retrieval is unavailable.
 - Local calculation (private; nothing leaves the machine): the `astrology-consultation` MCP server if connected

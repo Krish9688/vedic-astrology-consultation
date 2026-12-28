@@ -85,9 +85,7 @@ type only; REST and the CLI take one birth and cannot run a match. The registry 
 third status, `folded` (with `folded_into`), next to `built` and `planned`: kaal-sarp is a Kundli section and pitra-dosha
 sits inside lal-kitab. `chart_facts.py` adds the yogakaraka line `RAJA-YK-*`.
 
-`tools/calc/` (`local_chart`, `adapters`, `compare`, `schema`, `yoga_baserates`) is a compatibility layer: its own header
-says the engine now lives in `astro/calc/engine.py`. `tests/test_regressions.py` and `tools/bench_db.py` mention it.
-The old text of this file named `tools/calc/` as the calculation layer; that is out of date.
+The calculation layer is `astro/calc/`. `tools/calc/` holds one script, `yoga_baserates.py`, which `tests/test_regressions.py` names.
 
 ## 6. The skill (`astrology-prediction/`)
 
@@ -168,7 +166,7 @@ Not checked by any tool (update by hand): `repo-root/README.md` ("Current versio
 
 ## 10. Environments
 
-One Python environment per job: `.venv` (engine, tests), `.venv-graphify` (graph), `.venv-report` (reports),
+One Python environment per job: `.venv` (engine, tests), `.venv-report` (reports),
 `.venv-docling` (Docling), `.venv-pyjhora` (cross-check). The skill scripts use only the standard library (plus Jinja2
 for reports), so they also run in Claude Chat. The engine, index and graph run only on the owner's Mac.
 

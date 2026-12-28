@@ -91,5 +91,5 @@ a new source with its own page convention. Without the books, the skill still ru
 Split licence, decided 2026-10-03 ([LICENSING-DECISION.md](LICENSING-DECISION.md)): AGPL-3.0-or-later for the engine,
 service and tools; Apache-2.0 for the skill scripts, templates and plugin files; CC BY 4.0 for the method text and
 documentation. Book quotations and paraphrases are not relicensed. Dependencies: Swiss
-Ephemeris/pyswisseph and PyMuPDF are AGPL-3.0 (or commercial); Graphify Apache-2.0; Docling, Pydantic, Ruff, Gitleaks,
+Ephemeris/pyswisseph and PyMuPDF are AGPL-3.0 (or commercial); Docling, Pydantic, Ruff, Gitleaks,
 pre-commit MIT; Jinja2, WeasyPrint BSD-3; Hypothesis MPL-2.0.

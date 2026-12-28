@@ -11,30 +11,17 @@ E = html.escape
 
 
 def stats():
-    """Stream graph.json (pretty-printed, one object per 4-space block); keep counts and book titles only."""
-    sec = buf = None
-    types, rels, comm, titles = Counter(), Counter(), Counter(), set()
-    for ln in open(GRAPH, encoding="utf-8"):
-        if ln.startswith('  "nodes"'): sec = "n"; continue
-        if ln.startswith('  "links"'): sec = "e"; continue
-        if ln.startswith("  ]"): sec = None
-        if sec is None: continue
-        if ln.startswith("    {"): buf = []
-        if buf is not None: buf.append(ln)
-        if ln.startswith("    }"):
-            o = json.loads("".join(buf).rstrip().rstrip(",")); buf = None
-            if sec == "e": rels[o["relation"]] += 1; continue
-            types[o["node_type"]] += 1
-            comm[o.get("community_name") or ""] += 1
-            if o["node_type"] == "Book": titles.add(o["label"])
-            if o.get("attributes", {}).get("book"): titles.add(o["attributes"]["book"])
-    norm = lambda s: re.sub(r"\W+", " ", s).strip().lower()
-    tn = {norm(t) for t in titles}
-    # skip a community named like a book title (exact, or the name contains a whole title)
-    generic = [(n, c) for n, c in comm.most_common() if n and norm(n) not in tn
-               and not any(len(x) > 3 and x in norm(n) for x in tn)]
+    """Counts and book titles from graph.json."""
+    g = json.loads(GRAPH.read_text(encoding="utf-8"))
+    types = Counter(n["node_type"] for n in g["nodes"])
+    rels = Counter(e["relation"] for e in g["links"])
+    topic = {n["id"]: n["label"] for n in g["nodes"] if n["node_type"] == "Topic"}
+    rules = Counter(topic[e["target"]] for e in g["links"] if e["relation"] == "APPLIES_TO" and e["target"] in topic)
+    titles = {n["label"] for n in g["nodes"] if n["node_type"] == "Book"}
+    titles |= {n["attributes"]["book"] for n in g["nodes"] if n.get("attributes", {}).get("book")}
     return {"types": dict(types), "rels": dict(rels), "books": types["Book"],
-            "communities": generic[:12], "nodes": sum(types.values()), "edges": sum(rels.values())}, titles
+            "topics": sorted(rules.items(), key=lambda x: (-x[1], x[0]))[:12],
+            "nodes": sum(types.values()), "edges": sum(rels.values())}, titles
 
 
 def registry():
@@ -88,8 +75,8 @@ def pages(s, built, planned, folded):
     inside = "".join(f"<li>{E(x['name'])}: part of the {E(x['folded_into'])} report</li>" for x in folded)
     inside_h = f"<h3>Inside another report</h3><ul>{inside}</ul>" if folded else ""
     more = f"{len(planned)} more are listed and coming soon. " if planned else ""
-    mx = s["communities"][0][1]
-    bars = "".join(f'<li><span>{E(n)}</span><b>{c:,}</b><i style="width:{100 * c // mx}%"></i></li>' for n, c in s["communities"])
+    mx = s["topics"][0][1]
+    bars = "".join(f'<li><span>{E(n)}</span><b>{c:,}</b><i style="width:{100 * c // mx}%"></i></li>' for n, c in s["topics"])
     P = [("What this skill is", """<p>A Vedic astrology consultation for Claude. It has three parts: a <b>local calculation engine</b>
 (positions, dashas, transits, strengths), <b>method files</b> that say how to reason from those facts, and a
 <b>cited book library</b> behind the rules.</p><p>Facts are computed. Interpretation follows documented methods.
@@ -121,7 +108,7 @@ They do not say whether the area of life is good or bad.</p>
 <b>Colour</b>: <span class="k1">sage = sources</span> <span class="k2">parchment, dashed = claims</span> <span class="k3">mint = concepts</span>.</p>
 <p>The graph is built deterministically from page-cited rule maps. It never merges rules, and it keeps disagreements
 as Contradiction nodes. The public edition ships the tools, not the private library graph.</p>
-<h3>12 largest topics (nodes per topic)</h3><ul class="bars">{bars}</ul>"""),
+<h3>12 topics with the most rules (rules per topic)</h3><ul class="bars">{bars}</ul>"""),
          ("What it does well", """<ul><li>Positions and dates are <b>computed and checked against the engine</b>, never recalled.</li>
 <li><b>Every claim is graded</b>: Strong, Moderate, Weak, Contradictory or Unknown.</li>
 <li>Rules are <b>page-cited</b>, so a reader can look the source up.</li>
@@ -210,7 +197,7 @@ fromHash()"""
 
 
 def counts(s):
-    return {"types": s["types"], "rels": s["rels"], "communities": [list(c) for c in s["communities"]]}
+    return {"types": s["types"], "rels": s["rels"], "topics": [list(c) for c in s["topics"]]}
 
 
 def build():
@@ -231,7 +218,7 @@ def build():
 <script>{JS}</script></body></html>
 """, encoding="utf-8")
     print(f"pages={len(P)} nodes={s['nodes']} edges={s['edges']} books={s['books']}")
-    print("node types:", s["types"]); print("relations:", s["rels"]); print("communities:", s["communities"])
+    print("node types:", s["types"]); print("relations:", s["rels"]); print("topics:", s["topics"])
     print(f"{OUT} {OUT.stat().st_size} bytes")
 
 

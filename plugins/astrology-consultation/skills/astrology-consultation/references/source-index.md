@@ -106,7 +106,7 @@ Mark each claim as **source statement**, **inference**, **synthesis** or **exter
 
 ## 4a. Knowledge graph (local, private)
 
-`scripts/kg.py` reads the Graphify graph built from the library's books and the contradiction register
+`scripts/kg.py` reads the graph built from the library's books and the contradiction register
 (in the configured library; override with `ASTRO_KG`). Every rule node carries source, page (PDF and
 printed), verse, section, tier and the date and method of extraction. Tiers:
 **classical** (verse or root text: PD, BJ, PM2 verses, LK1952), **traditional** (translator/commentator notes),

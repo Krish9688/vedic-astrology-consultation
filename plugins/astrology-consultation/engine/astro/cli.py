@@ -92,8 +92,6 @@ def doctor():
     add("PASS" if has("index", "library.sqlite") else "OPTIONAL", "book index (your own books)",
         "" if has("index", "library.sqlite") else "`astro add-book`")
     add("PASS" if has("graphify-out", "graph.json") else "OPTIONAL", "knowledge graph")
-    graphify = os.path.exists(os.path.join(config.PROJECT, ".venv-graphify"))
-    add("PASS" if graphify else "OPTIONAL", "Graphify (only to rebuild the graph)")
     books = s.books_dir and os.path.isdir(s.books_dir)
     add("PASS" if books else "OPTIONAL", "books folder",
         f"{sum(f.lower().endswith('.pdf') for f in os.listdir(s.books_dir))} PDFs" if books else "not configured")

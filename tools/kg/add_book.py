@@ -14,7 +14,6 @@ import epub_text   # EPUB books are read directly (spine sections as pages), nev
 WS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CAT_PATH = os.path.join(WS, "knowledge", "catalog.json")
 PY = os.path.join(WS, ".venv", "bin", "python")            # PyMuPDF
-PYG = os.path.join(WS, ".venv-graphify", "bin", "python")  # Graphify
 
 
 def load_cat():
@@ -195,15 +194,15 @@ def cmd_relink(a):
 def cmd_promote(a):
     """Validate a staged source map; if it passes, move it into production and rebuild + test incrementally."""
     stage = os.path.join(WS, "sourcemaps", "staging", a.name + ".md")
-    r = subprocess.run([PYG, "tools/kg/validate_map.py", stage, a.pages], cwd=WS)
+    r = subprocess.run([sys.executable, "tools/kg/validate_map.py", stage, a.pages], cwd=WS)
     if r.returncode:
         sys.exit(f"{a.name} failed validation — see validation/sourcemaps/{a.name}.md; not promoted")
     os.makedirs(os.path.join(WS, "sourcemaps", "logs"), exist_ok=True)
     os.replace(stage, os.path.join(WS, "sourcemaps", a.name + ".md"))
     if os.path.exists(stage[:-3] + ".log"):
         os.replace(stage[:-3] + ".log", os.path.join(WS, "sourcemaps", "logs", a.name + ".log"))
-    run(PYG, "tools/kg/extract.py")
-    run(PYG, "tools/kg/build_graph.py")
+    run(sys.executable, "tools/kg/extract.py")
+    run(sys.executable, "tools/kg/build_graph.py")
     run("python3", "validation/graph_checks.py")
     run("python3", "validation/citation_test.py", a.name.split("_part")[0])
 
@@ -215,8 +214,8 @@ def run(*cmd):
 
 def cmd_rebuild(a):
     run("python3", "tools/build_index.py")
-    run(PYG, "tools/kg/extract.py")
-    run(PYG, "tools/kg/build_graph.py")
+    run(sys.executable, "tools/kg/extract.py")
+    run(sys.executable, "tools/kg/build_graph.py")
     run("python3", "validation/graph_checks.py")
     print("done. Review validation/*.md (integrity, OCR, duplicates, provenance, entity linking), then "
           "`python3 tools/release_skill.py` to install the updated skill.")

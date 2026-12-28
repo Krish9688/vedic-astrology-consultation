@@ -1,4 +1,4 @@
-# Query the local astrology knowledge graph (built with Graphify from the user's books). Read-only, stdlib only.
+# Query the local astrology knowledge graph (built from the user's books). Read-only, stdlib only.
 # Every answer carries its provenance: source book, page (PDF + printed), verse, tier, system, extraction note.
 #
 #   python3 kg.py sources "karaka in its own house"          best first call: graph rules + disputes + full-text pages
