@@ -1,3 +1,5 @@
+These licences are for release v3.16.0 and earlier. The paths below are the paths in those releases.
+
 This repository uses three licences, chosen by component (see docs/LICENSING-DECISION.md):
 
 - Engine and service — plugins/astrology-consultation/engine/ (the `astro` package), tools/, tests/, validation/:
